@@ -33,7 +33,7 @@ const GUIDE_T={
  rlNo:['Not from Sentinel or BE-Alert. Check before acting: look it up on an official site or in the news first.','Niet van Sentinel of BE-Alert. Controleer voor je handelt: zoek het eerst op een officiële site of in het nieuws op.','Ni Sentinel ni BE-Alert. Vérifiez avant d’agir : cherchez d’abord sur un site officiel ou dans l’actualité.'],
  rlEmpty:['Paste a message first.','Plak eerst een bericht.','Collez d’abord un message.']
 };
-function guideText(){Object.assign(T,GUIDE_T,LEAVE_T)}
+function guideText(){Object.assign(T,GUIDE_T,LEAVE_T,LEAVE2_T)}
 
 /* Leave at once: the only three cases where official pages say to leave without waiting for the authorities.
    Approved by the owner 27 Nov 18:43 ("Approve the three"; docs/COMPLETE.md D6). Flood, a long freezing cut and
@@ -56,6 +56,19 @@ const LEAVE_SRC=[['Belgium.be, fire','https://www.belgium.be/nl/huisvesting/huis
 const lvUrl=x=>(S.lang==='fr'&&x[2])||(S.lang==='en'&&x[3])||x[1];
 function leaveNowHtml(){return `<div class="card" id="lvnow"><span class="lbl">${t('lvTitle')}</span><ol>${['lv1','lv2','lv3'].map(k=>`<li>${t(k)}</li>`).join('')}</ol>
  <p class="muted" style="font-size:14px">${t('lvSrc',{s:LEAVE_SRC.map(x=>`<a href="${esc(lvUrl(x))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(', ')})}</p></div>`}
+
+/* Other cases, chosen by the owner on 27 Nov (late evening). lw1 is the official flood sentence (Crisis Centre, read
+   in NL, FR and EN on 27 Nov): leave when the emergency services say so. lw2 has no official sentence behind it,
+   so it is labelled as our own advice. Neither is a "leave at once" case, so both stay out of LEAVE_T. */
+const LEAVE2_T={
+ lwTitle:['In other cases','In andere gevallen','Dans les autres cas'],
+ lw1:['Flood: leave when the emergency services say so. Take spare clothes and boots.','Overstroming: vertrek wanneer de hulpdiensten het zeggen. Neem reservekleding en laarzen mee.','Inondation : partez quand les services de secours le disent. Emportez des vêtements de rechange et des bottes.'],
+ lw2:['Our own advice, not an official instruction: if official channels stay silent, stay in, keep the FM radio on and check in with your circle.','Ons eigen advies, geen officiële instructie: blijven de officiële kanalen stil, blijf dan binnen, laat de FM-radio aan en meld je bij je kring.','Notre propre conseil, pas une consigne officielle : si les canaux officiels restent silencieux, restez à l’intérieur, laissez la radio FM allumée et contactez votre cercle.'],
+ lwSrc:['Source for the flood line: {s}','Bron voor de overstromingsregel: {s}','Source pour l’inondation : {s}']
+};
+const LEAVE2_SRC=['Crisis Centre, river flood','https://crisiscentrum.be/nl/risicos-belgie/natuurlijke-risicos/fluviale-overstroming-rivier','https://centredecrise.be/fr/risques-en-belgique/risques-naturels/inondation-fluviale-ou-de-riviere','https://crisiscenter.be/en/risks-belgium/natural-risks/fluvial-riverine-flood'];
+function leaveElseHtml(){return `<div class="card" id="lvelse"><span class="lbl">${t('lwTitle')}</span><ul><li>${t('lw1')}</li><li>${t('lw2')}</li></ul>
+ <p class="muted" style="font-size:14px">${t('lwSrc',{s:`<a href="${esc(lvUrl(LEAVE2_SRC))}" target="_blank" rel="noopener">${esc(LEAVE2_SRC[0])}</a>`})}</p></div>`}
 
 /* Do's and don'ts. s = sources, each fetched 27 Nov 2026 (quotes in docs/sources/2026-11-27-power-cut-dos.md). */
 const DOS=[

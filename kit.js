@@ -160,7 +160,7 @@ function kRow(i){const tk=S.ticks[i.id],c=cost(i),how=KHOW[i.id];
 function kitCat(id){const c=KCAT.find(x=>x.id===id),its=kShown(id),hid=kItems(id).length-its.length,sc=KSC.find(x=>x[0]===KS);
  return `<button class="linkbtn kback" data-kv="home" id="kback">${t('kBack')}</button><h2>${tr(c.n)}</h2>
   ${KS!=='all'?`<span class="lbl">${t('kForX',{x:tr(sc[1])})}</span>`:''}
-  ${id==='leave'?`<div class="krule"><b>${t('kRule')}</b><p class="muted">${t('kRuleD')}</p><p class="ksrc">${t('kRuleS')}</p></div>${leaveNowHtml()}`:''}
+  ${id==='leave'?`<div class="krule"><b>${t('kRule')}</b><p class="muted">${t('kRuleD')}</p><p class="ksrc">${t('kRuleS')}</p></div>${leaveNowHtml()}${leaveElseHtml()}`:''}
   <div class="card">${its.length?its.map(kRow).join(''):`<p class="muted">${t('kNone')}</p>`}</div>
   ${hid?`<button class="linkbtn" data-ks="all" id="kmore">${t('kMore',{n:hid})}</button>`:''}`}
 
