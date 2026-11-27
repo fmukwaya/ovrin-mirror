@@ -36,8 +36,9 @@ const GUIDE_T={
 function guideText(){Object.assign(T,GUIDE_T,LEAVE_T,LEAVE2_T)}
 
 /* Leave at once: the only three cases where official pages say to leave without waiting for the authorities.
-   Approved by the owner 27 Nov 18:43 ("Approve the three"; docs/COMPLETE.md D6). Flood, a long freezing cut and
-   silent official channels are not approved and get no line. Wording checked against the pages on 27 Nov:
+   Approved by the owner 27 Nov 18:43 ("Approve the three"; docs/COMPLETE.md D6). Flood and silent official channels are
+   not leave-at-once cases: the owner chose them later the same evening as a separate card (LEAVE2_T below); a long
+   freezing cut gets no line. Wording checked against the pages on 27 Nov:
    fire belgium.be (NL/FR) and crisiscentrum.be (NL); gas fluxys.com (NL/FR/EN); CO vlaanderen.be (NL, all four
    steps) and centreantipoisons.be (FR, 112 and symptoms). */
 const LEAVE_T={
