@@ -1,0 +1,6 @@
+# Geist fonts, official release vercel/geist-font v1.9.0 (2026-10-30)
+# Release asset geist-font-v1.9.0.zip sha256 1f2dd9ea90e68d0358a1d234a5f156807b2c3e0e295d78d87980a6dbad1fa58c (matches GitHub digest, checked 2026-11-18)
+# Licence: SIL Open Font License 1.1, notice kept in OFL.txt. Renamed from Geist[wght].woff2 and GeistMono[wght].woff2; files unmodified.
+5c5588027e59e74e205b9d6c7fd877b261091cee367f6bb3a8d505da14cae512  Geist-Variable.woff2
+cf5bf55f69e043b1ecf04b0719119b7298e94add67ebcaa709a925b945b46b25  GeistMono-Variable.woff2
+c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90  OFL.txt

@@ -1,0 +1,115 @@
+/* Four parts the owner asked for or approved that were missing (user review 27 Nov, section 6):
+   - Do's and don'ts in a power cut (19 and 22 Nov, "don't use the lift"): every card cites a page fetched 27 Nov 2026.
+     Topics with no fetched source (water use, rumours, phishing) are left out on purpose.
+   - Highlights of the week and of the last 14 days (22 Nov). The feed keeps 14 days, so "month" is not claimed.
+   - How it works / where to start (23 Nov): three steps on the Ovrin home, until "Got it".
+   - Is this real? (outline B, approved 26 Nov): checks pasted text on this phone only. It cannot prove a Sentinel
+     signature (the key never leaves Sentinel); it says whether the signature line is there and how the family
+     channel checks it.
+   Loaded after plain.js and before app.js; uses the app's T, t(), tr(), esc(), S, LIVE, render(), fmtWhen(), sigT(). */
+
+const GUIDE_T={
+ doTitle:['Do’s and don’ts in a power cut','Doen en niet doen bij stroomuitval','À faire et à éviter pendant une panne'],
+ doIntro:['Eight rules from official pages. Each one says where it comes from.','Acht regels van officiële pagina’s. Bij elke staat waar ze vandaan komt.','Huit règles tirées de pages officielles. Chacune indique sa source.'],
+ doOpen:['See all 8','Toon alle 8','Voir les 8'],
+ doSrc:['Source: {s}','Bron: {s}','Source : {s}'],
+ doDont:['Don’t','Niet doen','À éviter'], doDo:['Do','Doen','À faire'],
+ hlTitle:['Highlights','Hoogtepunten','Faits marquants'],
+ hlWeek:['This week','Deze week','Cette semaine'], hlTwo:['Last 14 days (all the app keeps)','Laatste 14 dagen (alles wat de app bewaart)','14 derniers jours (tout ce que l’app garde)'],
+ hlLine:['Highest: {lvl} on {d}. {x}','Hoogste: {lvl} op {d}. {x}','Le plus haut : {lvl} le {d}. {x}'],
+ hlNone:['No earlier days stored yet.','Nog geen eerdere dagen bewaard.','Aucun jour précédent enregistré.'],
+ howTitle:['How it works','Zo werkt het','Comment ça marche'],
+ how1:['Sentinel watches official sources and shows one level: Calm, Watch, Warning or Critical, with what to do.','Sentinel volgt officiële bronnen en toont één niveau: Rustig, Let op, Waarschuwing of Kritiek, met wat je moet doen.','Sentinel suit des sources officielles et affiche un niveau : Calme, Vigilance, Alerte ou Critique, avec quoi faire.'],
+ how2:['Kit: answer 3 questions on Home, then buy a little each week.','Pakket: beantwoord 3 vragen bij Thuis en koop elke week een beetje.','Kit : répondez à 3 questions dans Maison, puis achetez un peu chaque semaine.'],
+ how3:['Share your plan with your household. Nothing leaves this phone unless you share it.','Deel je plan met je huisgenoten. Niets verlaat deze telefoon tenzij je het deelt.','Partagez votre plan avec votre foyer. Rien ne quitte ce téléphone sauf si vous le partagez.'],
+ howStart:['Start with Home','Begin bij Thuis','Commencer par Maison'], howOk:['Got it','Begrepen','Compris'],
+ rlTitle:['Is this real?','Is dit echt?','Est-ce vrai ?'],
+ rlIntro:['Paste a warning you received. It is checked on this phone and not stored or sent.','Plak een waarschuwing die je kreeg. Ze wordt op deze telefoon nagekeken, niet bewaard of verstuurd.','Collez un avertissement reçu. Il est vérifié sur ce téléphone, ni gardé ni envoyé.'],
+ rlLabel:['Message text, with the sender if you have it','Tekst van het bericht, met de afzender als je die hebt','Texte du message, avec l’expéditeur si vous l’avez'],
+ rlGo:['Check','Controleren','Vérifier'],
+ rlSent:['It carries a Sentinel signature line. This page cannot prove it (the key stays with Sentinel); the family channel checks every message and warns about fakes and replays within 15 minutes.','Het draagt een Sentinel-handtekeningregel. Deze pagina kan dat niet bewijzen (de sleutel blijft bij Sentinel); het familiekanaal controleert elk bericht en waarschuwt binnen 15 minuten voor vervalsingen en herhalingen.','Il porte une ligne de signature Sentinel. Cette page ne peut pas le prouver (la clé reste chez Sentinel) ; le canal familial vérifie chaque message et signale faux et rediffusions en 15 minutes.'],
+ rlBeOk:['The sender is a real BE-Alert number (1789 or 0477 77 77 55). Follow its instructions.','De afzender is een echt BE-Alert-nummer (1789 of 0477 77 77 55). Volg de instructies.','L’expéditeur est un vrai numéro BE-Alert (1789 ou 0477 77 77 55). Suivez ses consignes.'],
+ rlBeAsk:['It says BE-Alert. Check the sender: real BE-Alert comes only from 1789 or 0477 77 77 55. Anything else is fake.','Het noemt BE-Alert. Kijk naar de afzender: echte BE-Alert komt alleen van 1789 of 0477 77 77 55. Al het andere is vals.','Il se dit BE-Alert. Vérifiez l’expéditeur : le vrai BE-Alert vient uniquement du 1789 ou du 0477 77 77 55. Le reste est faux.'],
+ rlNo:['Not from Sentinel or BE-Alert. Check before acting: look it up on an official site or in the news first.','Niet van Sentinel of BE-Alert. Controleer voor je handelt: zoek het eerst op een officiële site of in het nieuws op.','Ni Sentinel ni BE-Alert. Vérifiez avant d’agir : cherchez d’abord sur un site officiel ou dans l’actualité.'],
+ rlEmpty:['Paste a message first.','Plak eerst een bericht.','Collez d’abord un message.']
+};
+function guideText(){Object.assign(T,GUIDE_T,LEAVE_T)}
+
+/* Leave at once: the only three cases where official pages say to leave without waiting for the authorities.
+   Approved by the owner 27 Nov 18:43 ("Approve the three"; docs/COMPLETE.md D6). Flood, a long freezing cut and
+   silent official channels are not approved and get no line. Wording checked against the pages on 27 Nov:
+   fire belgium.be (NL/FR) and crisiscentrum.be (NL); gas fluxys.com (NL/FR/EN); CO vlaanderen.be (NL, all four
+   steps) and centreantipoisons.be (FR, 112 and symptoms). */
+const LEAVE_T={
+ lvTitle:['Leave at once only in these three cases','Vertrek meteen alleen in deze drie gevallen','Partez immédiatement seulement dans ces trois cas'],
+ lv1:['Fire or smoke in your home: get out at once by a safe way. Do not go back. Call 112.','Brand of rook in je woning: ga meteen naar buiten via een veilige vluchtweg. Keer nooit terug. Bel 112.','Feu ou fumée chez vous : sortez immédiatement par un chemin sûr. Ne revenez jamais sur vos pas. Appelez le 112.'],
+ lv2:['Smell of gas: touch no switch, leave the building at once, call 0800 65065 from outside.','Gasgeur: druk op geen enkele schakelaar, verlaat meteen het gebouw, bel buiten 0800 65065.','Odeur de gaz : n’appuyez sur aucun interrupteur, quittez immédiatement le bâtiment, appelez le 0800 65065 depuis l’extérieur.'],
+ lv3:['Headache and nausea near a heater, a gas water heater or a running engine: open windows, call 112, switch off the source if you can, get everyone into fresh air.','Hoofdpijn en misselijkheid bij een verwarmingstoestel, een gasgeiser of een draaiende motor: open de ramen, bel 112, schakel de bron uit als het kan, breng iedereen naar de frisse lucht.','Maux de tête et nausées près d’un chauffage, d’un chauffe-eau au gaz ou d’un moteur qui tourne : ouvrez les fenêtres, appelez le 112, coupez la source si possible, faites sortir tout le monde à l’air frais.'],
+ lvSrc:['Sources: {s}','Bronnen: {s}','Sources : {s}']
+};
+const LEAVE_SRC=[['Belgium.be, fire','https://www.belgium.be/nl/huisvesting/huisvestingsproblemen/brand/in_geval_van_brand','https://www.belgium.be/fr/logement/problemes_de_logement/incendie/en_cas_d_incendie'],
+ ['Crisis Centre, evacuate','https://crisiscentrum.be/nl/wat-kan-jij-doen/reageer-correct/evacueren',''],
+ ['Fluxys, gas emergency','https://www.fluxys.com/nl/contact/sos','https://www.fluxys.com/fr/contact/sos','https://www.fluxys.com/en/contact/sos'],
+ ['Vlaanderen.be, carbon monoxide','https://www.vlaanderen.be/bouwen-wonen-en-energie/verwarming-koeling-en-ventilatie/let-op-voor-co-vergiftiging',''],
+ ['Centre Antipoisons, carbon monoxide','https://www.centreantipoisons.be/le-monoxyde-de-carbone-continue-de-tuer-chaque-annee/','']];
+/* The source in the reader's language when the site has one (index 1 = NL, 2 = FR, 3 = EN), else the first. */
+const lvUrl=x=>(S.lang==='fr'&&x[2])||(S.lang==='en'&&x[3])||x[1];
+function leaveNowHtml(){return `<div class="card" id="lvnow"><span class="lbl">${t('lvTitle')}</span><ol>${['lv1','lv2','lv3'].map(k=>`<li>${t(k)}</li>`).join('')}</ol>
+ <p class="muted" style="font-size:14px">${t('lvSrc',{s:LEAVE_SRC.map(x=>`<a href="${esc(lvUrl(x))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(', ')})}</p></div>`}
+
+/* Do's and don'ts. s = sources, each fetched 27 Nov 2026 (quotes in docs/sources/2026-11-27-power-cut-dos.md). */
+const DOS=[
+ {k:'dont',n:['Don’t use the lift. It stops when the power goes and you can get stuck.','Gebruik de lift niet. Die valt stil als de stroom uitvalt en je kunt vast komen te zitten.','N’utilisez pas l’ascenseur. Il s’arrête avec le courant et vous pouvez rester bloqué.'],
+  s:[['Liander, power cut tips','https://liander.nl/storingen-en-onderhoud/maintenance/tips']]},
+ {k:'dont',n:['Never run a generator, barbecue, camping stove or gas oven indoors. The fumes can kill.','Gebruik nooit een generator, barbecue, kampeervuurtje of gasoven binnen. De dampen kunnen dodelijk zijn.','N’utilisez jamais de groupe électrogène, barbecue, réchaud ou four à gaz à l’intérieur. Les fumées peuvent tuer.'],
+  s:[['CDC, avoiding carbon monoxide poisoning','https://www.cdc.gov/natural-disasters/psa-toolkit/avoiding-carbon-monoxide-poisoning.html'],['Ready.gov, power outages','https://www.ready.gov/power-outages']]},
+ {k:'dont',n:['Don’t call 112 to ask what is going on. Phone only when you really need to; send a text if you can.','Bel 112 niet om te vragen wat er aan de hand is. Bel alleen als het echt moet; stuur liever een sms.','N’appelez pas le 112 pour vous informer. Téléphonez seulement si nécessaire ; envoyez plutôt un SMS.'],
+  s:[['Denk vooruit, no power','https://english.denkvooruit.nl/risks/overview/no-power'],['Vlaanderen.be, electricity shortage','https://www.vlaanderen.be/bouwen-wonen-en-energie/elektriciteit-en-aardgas/elektriciteitsschaarste']]},
+ {k:'do',n:['Use torches, not candles. If you light a candle, put it in a holder on a surface that cannot burn.','Gebruik zaklampen, geen kaarsen. Steek je toch een kaars aan, zet ze in een houder op een onbrandbaar oppervlak.','Utilisez des lampes de poche, pas des bougies. Sinon, posez la bougie dans un bougeoir sur une surface ininflammable.'],
+  s:[['Vlaanderen.be, electricity shortage','https://www.vlaanderen.be/bouwen-wonen-en-energie/elektriciteit-en-aardgas/elektriciteitsschaarste']]},
+ {k:'do',n:['Keep the fridge and freezer closed.','Hou de koelkast en diepvriezer dicht.','Gardez le frigo et le congélateur fermés.'],
+  s:[['Liander, power cut tips','https://liander.nl/storingen-en-onderhoud/maintenance/tips'],['Vlaanderen.be, electricity shortage','https://www.vlaanderen.be/bouwen-wonen-en-energie/elektriciteit-en-aardgas/elektriciteitsschaarste']]},
+ {k:'do',n:['Switch off or unplug the TV, computer and other sensitive devices, so the surge when power returns cannot damage them.','Zet tv, computer en andere gevoelige toestellen uit of trek de stekker uit, zodat de stroomstoot bij terugkeer ze niet beschadigt.','Éteignez ou débranchez télé, ordinateur et appareils sensibles, pour que la surtension au retour du courant ne les abîme pas.'],
+  s:[['Vlaanderen.be, electricity shortage','https://www.vlaanderen.be/bouwen-wonen-en-energie/elektriciteit-en-aardgas/elektriciteitsschaarste'],['Denk vooruit, no power','https://english.denkvooruit.nl/risks/overview/no-power']]},
+ {k:'do',n:['Follow the news on a battery radio or the car radio.','Volg het nieuws via een radio op batterijen of de autoradio.','Suivez l’actualité sur une radio à piles ou l’autoradio.'],
+  s:[['Vlaanderen.be, electricity shortage','https://www.vlaanderen.be/bouwen-wonen-en-energie/elektriciteit-en-aardgas/elektriciteitsschaarste'],['Denk vooruit, no power','https://english.denkvooruit.nl/risks/overview/no-power']]},
+ {k:'do',n:['Check on neighbours and family who may need help.','Ga na of buren en familie die hulp kunnen nodig hebben in orde zijn.','Prenez des nouvelles des voisins et proches qui pourraient avoir besoin d’aide.'],
+  s:[['Vlaanderen.be, electricity shortage','https://www.vlaanderen.be/bouwen-wonen-en-energie/elektriciteit-en-aardgas/elektriciteitsschaarste'],['Denk vooruit, no power','https://english.denkvooruit.nl/risks/overview/no-power']]}
+];
+const doSrcs=d=>d.s.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ');
+const doRow=d=>`<section class="item" aria-labelledby="do-${DOS.indexOf(d)}"><div class="stack" style="gap:6px"><span class="pill" style="align-self:flex-start">${t(d.k==='dont'?'doDont':'doDo')}</span><h2 class="nm" id="do-${DOS.indexOf(d)}" style="font-size:17px;line-height:1.35;margin:0">${tr(d.n)}</h2><span class="muted" style="font-size:14px">${t('doSrc',{s:doSrcs(d)})}</span></div></section>`;
+function dosCard(){return `<div class="card" id="do-card"><span class="lbl">${t('doTitle')}</span><ul>${DOS.slice(0,3).map(d=>`<li>${tr(d.n)}</li>`).join('')}</ul><div><button class="btn" data-kv="dos" id="kt-dos">${t('doOpen')}</button></div></div>`}
+function dosView(){return `<button class="linkbtn kback" data-kv="home" id="kback">${t('kBack')}</button>
+ <div class="stack"><h2>${t('doTitle')}</h2><p>${t('doIntro')}</p></div><div class="card">${DOS.map(doRow).join('')}</div>`}
+
+/* Highlights from the feed's day archive: the highest day and its top signal, never old data as a warning. */
+function hlOf(days){if(!days.length)return null;const d=[...days].sort((a,b)=>b.max-a.max||(a.d<b.d?1:-1))[0];
+ const top=[...(d.sigs||[])].sort((a,b)=>shownLv(b)-shownLv(a))[0];return {d,top}}
+function highlightsCard(){const all=(LIVE&&LIVE.days)||[];if(!LIVE)return '';
+ const cut=new Date(Date.now()-7*864e5).toISOString().slice(0,10),wk=all.filter(x=>x.d>=cut);
+ const line=h=>h?esc(t('hlLine',{lvl:tr(T.lvl)[h.d.max],d:fmtWhen(h.d.d),x:h.top?plainTitle(h.top,sigT,x=>fmtWhen(x)):''})):t('hlNone');
+ return `<div class="card" id="hl"><span class="lbl">${t('hlTitle')}</span>
+  <div class="sec"><span class="lbl">${t('hlWeek')}</span><p style="overflow-wrap:anywhere">${line(hlOf(wk))}</p></div>
+  <div class="sec"><span class="lbl">${t('hlTwo')}</span><p style="overflow-wrap:anywhere">${line(hlOf(all))}</p></div></div>`}
+
+/* How it works: shown on the Ovrin home until "Got it" (S.howSeen, this device only). */
+function howCard(){if(S.howSeen)return '';
+ return `<div class="card" id="how"><span class="lbl">${t('howTitle')}</span><ol>${['how1','how2','how3'].map(k=>`<li>${t(k)}</li>`).join('')}</ol>
+  <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn" data-go="home">${t('howStart')}</button><button class="btn" id="howOk">${t('howOk')}</button></div></div>`}
+
+/* Is this real? Pure function on the pasted text; returns the key of the answer. Nothing is stored or sent. */
+const SENT_SIG=/--\s*sentinel sig [0-9a-f]{16}\s*$/i;
+const BE_NUM=/(^|\D)(1789|0?477\s?77\s?77\s?55|\+32\s?477\s?77\s?77\s?55)(\D|$)/;
+function realCheck(x){x=String(x||'').slice(0,4000).trim();if(!x)return 'rlEmpty';
+ if(SENT_SIG.test(x))return 'rlSent';
+ if(/be-?alert/i.test(x))return BE_NUM.test(x)?'rlBeOk':'rlBeAsk';
+ return 'rlNo'}
+let REAL='';
+function realCard(){return `<div class="card" id="real"><span class="lbl">${t('rlTitle')}</span><p class="muted" style="font-size:14px">${t('rlIntro')}</p>
+ <div class="field" style="flex-direction:column;align-items:stretch"><label for="realTx">${t('rlLabel')}</label><textarea id="realTx" rows="4" maxlength="4000" style="font-size:16px;min-height:96px"></textarea></div>
+ <div><button class="btn" id="realGo">${t('rlGo')}</button></div><p id="realOut" role="status" aria-live="polite">${REAL?esc(t(REAL)):''}</p></div>`}
+
+function guideClick(b){
+ if(b.id==='howOk'){S.howSeen=1;save();render();const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
+ if(b.id==='realGo'){const x=document.getElementById('realTx');REAL=realCheck(x&&x.value);const o=document.getElementById('realOut');if(o)o.textContent=t(REAL);return true}
+ return false}
