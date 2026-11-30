@@ -6,7 +6,7 @@
    "solve the weakspot immediately and I agree to keep the questions to a bare minimum as proposed".
    Voice runs on the phone: reading aloud uses the browser's own voices (speechSynthesis); speaking a question is
    optional and uses the browser's speech recognition, which on most phones passes through Apple or Google, so
-   typing always works too (no-vendor rule). Answers come from ovrin-talk.js: fixed rules on Sentinel's data, no model.
+   typing always works too (no-vendor rule). Answers come from ovrin-talk.js in the app's language: fixed rules on Sentinel's data, no model.
    Loaded after guide.js and before app.js; uses the app's T, t(), tr(), esc(), S, save(), render(), $() and LIVE. */
 
 const FOUR_T={
@@ -37,7 +37,6 @@ const FOUR_T={
  chkIntro:['Check a message before you act on it, or ask Ovrin.','Controleer een bericht voor je erop reageert, of vraag het Ovrin.','Vérifiez un message avant d’agir, ou demandez à Ovrin.'],
  askT:['Ask Ovrin','Vraag het Ovrin','Demandez à Ovrin'],
  askIntro:['Ask what is happening, what changed, what to do, or whether something you heard is true. Ovrin answers only from Sentinel’s checked data, worked out on this phone.','Vraag wat er gebeurt, wat er veranderde, wat je moet doen, of iets wat je hoorde klopt. Ovrin antwoordt alleen uit de gecontroleerde gegevens van Sentinel, berekend op deze telefoon.','Demandez ce qui se passe, ce qui a changé, quoi faire, ou si ce que vous avez entendu est vrai. Ovrin répond uniquement à partir des données vérifiées de Sentinel, calculées sur ce téléphone.'],
- askEn:['','Ovrin antwoordt voorlopig in het Engels.','Ovrin répond en anglais pour l’instant.'],
  askLabel:['Your question','Je vraag','Votre question'],
  askGo:['Ask','Vraag','Demander'], askMic:['Speak','Spreek','Parler'],
  askNoLive:['No live data has arrived yet, so Ovrin cannot answer. Try again in a minute.','Er zijn nog geen live gegevens, dus Ovrin kan niet antwoorden. Probeer het over een minuut opnieuw.','Aucune donnée en direct pour l’instant, Ovrin ne peut pas répondre. Réessayez dans une minute.'],
@@ -80,17 +79,17 @@ function animalRow(a,i){return `<div class="animal"><select id="a-sp-${i}" data-
 const q3Due=()=>!S.q3;
 
 /* ---------- German names for shopping items (on by default) ---------- */
-const DE_N={iodine:'Jodtabletten aus der Apotheke',co:'CO-Melder (EN 50291)',bleach:'Chlorbleiche ohne Duftstoffe und eine Pipette',jerry:'2 Wasserkanister à 10 L',
+const DE_N={iodine:'Jodtabletten aus der Apotheke',co:'CO-Melder (EN 50291)',bleach:'Chlorbleichlauge (Natriumhypochlorit) ohne Duftstoffe und eine Pipette',jerry:'2 Wasserkanister à 10 L',
  radio:'Batterie- oder Kurbelradio, UKW und DAB+',lamp:'Stirnlampe und Ersatzbatterien',pet1:'Tierfutter für eine Woche',food1:'Lebensmittel für 7 Tage, ohne Kochen',
- baby1:'Babybedarf für 7 Tage',stove:'Campingkocher und 4 Gaskartuschen',toilet:'Notfalltoilette: Eimer mit Deckel, reißfeste Beutel, Streu',pb1:'Powerbank, 20.000 mAh',
- cooler:'Kühlbox und Sofort-Kühlkompressen',devbat:'Ersatzakku für das medizinische Gerät',catkit:'Katzentransportbox und zusätzliche Katzenstreu',aid:'Erste-Hilfe-Set',
+ baby1:'Babybedarf für 7 Tage',stove:'Campingkocher und 4 Gaskartuschen',toilet:'Eimertoilette: Eimer mit Deckel, reißfeste Toilettenbeutel, Katzenstreu',pb1:'Powerbank, 20.000 mAh',
+ cooler:'Kühlbox und Kälte-Sofortkompressen (ohne Gefrierfach)',devbat:'Ersatzakku für das medizinische Gerät',catkit:'Katzentransportbox und zusätzliche Katzenstreu',aid:'Erste-Hilfe-Set',
  petaid:'Erste-Hilfe-Zubehör für Haustiere',smoke:'Rauchmelder',map:'Papierkarte der Region und Kompass',bowls:'Reisenäpfe für die Tiere',cash:'Bargeld in kleinen Scheinen',
  kidkit:'Kuscheltier, Kinderuntersuchungsheft und Impfpass',bag:'Schlafsäcke, zuerst gebraucht',wool:'Kleidung aus Wolle oder Fleece, Mütze, Handschuhe, dicke Socken',
- coats:'Hundemäntel',filter:'Hohlfaser-Wasserfilter',water2:'2 weitere Wasserkanister',pharm:'Hausapotheke auffüllen',food2:'Lebensmittel für die zweite Woche',
+ coats:'Hundemäntel',filter:'Outdoor-Wasserfilter (Hohlfaser)',water2:'2 weitere Wasserkanister',pharm:'Hausapotheke auffüllen',food2:'Lebensmittel für die zweite Woche',
  pet2:'Tierfutter für die zweite Woche',pb2:'Zweite Powerbank',solar:'USB-Solarmodul, 20–28 W',rain:'Plane, 2 Eimer mit Deckel, Kaffeefilter',fire:'Löschdecke',
  batt:'Ersatzbatterien',hyg:'Seife, Zahnpasta, Feuchttücher',pack:'Großer, leichter Rucksack, gebraucht',gas2:'4 weitere Gaskartuschen',
- toilet2:'Mehr Beutel und Streu für die Toilette',food3:'Lebensmittel für die dritte Woche',pet3:'Tierfutter für die dritte Woche',food4:'Lebensmittel für die letzten 9 Tage',
- pet4:'Tierfutter für die letzten 9 Tage',gas3:'4 weitere Gaskartuschen',morale:'Bücher, Karten, ein Spiel',toys:'Kauspielzeug und Schleckmatte',bleach2:'Frische Chlorbleiche',
+ toilet2:'Mehr Toilettenbeutel und Katzenstreu',food3:'Lebensmittel für die dritte Woche',pet3:'Tierfutter für die dritte Woche',food4:'Lebensmittel für die letzten 9 Tage',
+ pet4:'Tierfutter für die letzten 9 Tage',gas3:'4 weitere Gaskartuschen',morale:'Bücher, Karten, ein Spiel',toys:'Kauspielzeug und Schleckmatte',bleach2:'Frische Chlorbleichlauge',
  docs:'Papierkopien von Ausweis, Versicherung und Heimtierausweis'};
 const deName=i=>S.de&&DE_N[i.id]?`<span class="de" lang="de">DE · ${esc(DE_N[i.id])}</span>`:'';
 const dePrint=i=>S.de&&DE_N[i.id]?' / '+esc(DE_N[i.id]):'';
@@ -99,21 +98,21 @@ function deCard(){return `<div class="card"><span class="lbl">${t('deT')}</span>
 /* ---------- Check tab: Is this real? and Ask Ovrin ---------- */
 let ASKQ='',ASKA=null,ASKSTATE='';
 function talkData(){if(!LIVE)return null;const days=(LIVE.days||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
- return {level:LIVE.level,updated:LIVE.updated,count:LIVE.count,sigs:LIVE.sigs.map(s=>({t:s.t,lv:s.lv,dom:s.dom,u:s.u})),history:days.map(d=>({d:d.d,max:d.max,last:d.max}))}}
+ return {level:LIVE.level,updated:LIVE.updated,count:LIVE.count,sigs:LIVE.sigs.map(s=>({t:s.t,lv:s.lv,dom:s.dom,u:s.u})),history:days.map(d=>({d:d.d,max:d.max,last:d.max})),checks:LIVE.checks||{claims:[],feeds:[]},failing:LIVE.failing||[]}}
 function askAnswer(q){const live=talkData();if(!live||!window.OvrinTalk)return {text:t('askNoLive'),links:[]};
- try{return window.OvrinTalk.answer(q,live,new Date())}catch(e){return {text:t('askNoLive'),links:[]}}}
+ try{return window.OvrinTalk.answer(q,live,new Date(),S.lang)}catch(e){return {text:t('askNoLive'),links:[]}}}
 const SRX=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 function askCard(){const a=ASKA;
- return `<div class="card" id="ask"><span class="lbl">${t('askT')}</span><p class="muted" style="font-size:14px">${t('askIntro')}${S.lang!=='en'?' '+t('askEn'):''}</p>
+ return `<div class="card" id="ask"><span class="lbl">${t('askT')}</span><p class="muted" style="font-size:14px">${t('askIntro')}</p>
   <form id="askForm" class="stack" style="gap:8px"><label for="askQ">${t('askLabel')}</label><input type="text" id="askQ" maxlength="200" autocomplete="off" value="${esc(ASKQ)}" style="font-size:16px">
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="askGo" type="submit">${t('askGo')}</button>${SRX()?`<button class="btn" id="askMic" type="button">${t('askMic')}</button>`:''}</div></form>
   <p id="askState" class="muted" style="font-size:14px" role="status" aria-live="polite">${esc(ASKSTATE)}</p>
-  ${a?`<div id="askOut"><p lang="en">${esc(a.text)}</p>${(a.links||[]).filter(l=>/^https:\/\//.test(l.u)).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(' · ')}
+  ${a?`<div id="askOut"><p>${esc(a.text)}</p>${(a.links||[]).filter(l=>/^https:\/\//.test(l.u)).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(' · ')}
    <div style="margin-top:8px"><button class="btn" id="askRead" type="button">${t('readT')}</button></div></div>`:''}
   ${SRX()?`<p class="muted" style="font-size:14px">${t('micNote')}</p>`:''}</div>`}
 function pageCheck(){return header()+`<div class="stack"><h2>${t('tabCheck')}</h2><p class="muted">${t('chkIntro')}</p></div>${realCard()}${askCard()}`}
 function doAsk(q,spoken){ASKQ=String(q||'').slice(0,200);ASKA=askAnswer(ASKQ);ASKSTATE='';render(true);
- if(spoken)speak(ASKA.text,'en');const o=$('askOut');if(o&&!spoken)o.scrollIntoView({block:'nearest'})}
+ if(spoken)speak(ASKA.text);const o=$('askOut');if(o&&!spoken)o.scrollIntoView({block:'nearest'})}
 let REC=null;
 function listenOnce(){const C=SRX();if(!C){ASKSTATE=t('micFail');render(true);return}
  try{REC=new C();REC.lang={en:'en-GB',nl:'nl-BE',fr:'fr-BE'}[S.lang];REC.interimResults=false;REC.maxAlternatives=1;
@@ -141,7 +140,7 @@ function fourClick(b,d){
  if(b.id==='q3done'){S.q3=1;S.ht=S.ht||Date.now();render();const h=document.querySelector('h1');if(h){h.tabIndex=-1;h.focus()}return true}
  if(d.addpet){H().animals.push({sp:d.addpet,kg:d.addpet==='cat'?4:20,stage:'adult',neut:true});S.ht=Date.now();render(true);return true}
  if(b.id==='askMic'){listenOnce();return true}
- if(b.id==='askRead'){if(ASKA)speak(ASKA.text,'en');return true}
+ if(b.id==='askRead'){if(ASKA)speak(ASKA.text);return true}
  if(b.id==='readToday'){if(SPEAKING){stopSpeak();b.textContent=t('readT')}else if(speak(todayWords()))b.textContent=t('readStop');else b.textContent=t('noVoice');return true}
  return false}
 function fourChange(el){

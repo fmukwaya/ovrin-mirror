@@ -293,10 +293,16 @@ const okDays=a=>Array.isArray(a)?a.filter(d=>d&&/^\d{4}-\d\d-\d\d$/.test(d.d)&&A
 const okOutlook=o=>o&&typeof o.en==='string'?{en:o.en.slice(0,400),nl:typeof o.nl==='string'?o.nl.slice(0,400):'',fr:typeof o.fr==='string'?o.fr.slice(0,400):''}:null;
 function outlookCard(){const o=LIVE&&LIVE.outlook;if(!o)return '';const txt=(S.lang!=='en'&&o[S.lang])||o.en,pl=outlookPlain(o);
  return `<div class="card"><span class="lbl">${t('priceOutlook')}</span><p>${esc(pl||txt)}</p>${pl?`<details class="more"><summary>${t('olRaw')}</summary><p class="muted" style="font-size:14px">${esc(txt)}</p></details>`:''}</div>`}
+/* Fact checks and failing sources from the feed, kept for Ask Ovrin (four.js): plain strings only, links https only, capped. */
+const VERD=['TRUE','FALSE','PARTLY','NOT CONFIRMED'],strs=(a,n,m)=>Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,n).map(x=>x.slice(0,m)):[];
+const okChecks=c=>{c=c&&typeof c==='object'?c:{};return {feeds:(Array.isArray(c.feeds)?c.feeds:[]).slice(0,60).map(f=>({name:String((f&&f.name)||'').slice(0,80)})),
+ claims:(Array.isArray(c.claims)?c.claims:[]).filter(x=>x&&typeof x.q==='string'&&typeof x.a==='string').slice(0,60).map(x=>({id:String(x.id||'').slice(0,40),rumour:x.rumour===true,q:x.q.slice(0,400),a:x.a.slice(0,800),v:VERD.includes(x.v)?x.v:'NOT CONFIRMED',
+  match:strs(x.match,20,400),must:strs(x.must,10,60),ev:(Array.isArray(x.ev)?x.ev:[]).filter(e=>e&&typeof e.p==='string').slice(0,8).map(e=>({p:e.p.slice(0,120),u:/^https:\/\//.test(e.u||'')?String(e.u).slice(0,400):''}))}))}};
+const okFailing=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.name==='string').slice(0,30).map(x=>({name:x.name.slice(0,80)}));
 function setLive(d){if(!d||typeof d.level!=='number'||!Array.isArray(d.sigs)||isNaN(new Date(d.updated)))return;
  const prevLv=LIVE?LIVE.level:null;
  LIVE={level:clampLv(d.level),updated:d.updated,count:d.count|0,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').map(s=>({lv:clampLv(s.lv),dom:String(s.dom||''),t:s.t,nl:typeof s.nl==='string'?s.nl:'',fr:typeof s.fr==='string'?s.fr:'',u:String(s.u||''),code:String(s.code||''),type:String(s.type||''),p:okWhen(s.p),pk:s.pk==='t'?'t':'d',f:okWhen(s.f),b:s.bucket==='macro'||s.bucket==='global_watch'?s.bucket:'',pl:okPlace(s.place),old:s.old_data===true||s.old===1})),days:okDays(d.days)};
- LIVE.outlook=okOutlook(d.outlook);LIVE.early=okEarly(d.early);
+ LIVE.outlook=okOutlook(d.outlook);LIVE.early=okEarly(d.early);LIVE.checks=okChecks(d.checks);LIVE.failing=okFailing(d.failing);
  const px=okPx(d.prices);if(px){S.px=px;PXLIVE=true}
  noteLevel(prevLv,LIVE.level);
  liveErr='';softRender()}
