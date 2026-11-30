@@ -14,7 +14,7 @@ const T={
  y27note:['Themes: The Economist, “The World Ahead 2027”, as reported by <a href="{a}" target="_blank" rel="noopener">Editor &amp; Publisher</a> ({da}). Cover readings: <a href="{b}" target="_blank" rel="noopener">Hard Times Ahead</a> ({db}). The urgency colours are our estimate for a household in Belgium.','Thema’s: The Economist, “The World Ahead 2027”, zoals gemeld door <a href="{a}" target="_blank" rel="noopener">Editor &amp; Publisher</a> ({da}). Lezingen van de cover: <a href="{b}" target="_blank" rel="noopener">Hard Times Ahead</a> ({db}). De urgentiekleuren zijn onze inschatting voor een huishouden in België.','Thèmes : The Economist, « The World Ahead 2027 », tels que rapportés par <a href="{a}" target="_blank" rel="noopener">Editor &amp; Publisher</a> ({da}). Lectures de la couverture : <a href="{b}" target="_blank" rel="noopener">Hard Times Ahead</a> ({db}). Les couleurs d’urgence sont notre estimation pour un foyer en Belgique.'],
  srcT:['Sources we watch','Bronnen die we volgen','Sources suivies'], srcShow:['Show the sources','Toon de bronnen','Afficher les sources'],
  srcIntro:['{n} sources from two videos by Luke Mikic and Neil McCoy-Ward: the creators and the evidence they cite. Each is a signal. Open the source before you act on it.','{n} bronnen uit twee video’s van Luke Mikic en Neil McCoy-Ward: de makers en het bewijs dat ze aanhalen. Elke bron is een signaal. Open de bron voor je ernaar handelt.','{n} sources tirées de deux vidéos de Luke Mikic et Neil McCoy-Ward : les créateurs et les preuves qu’ils citent. Chacune est un signal. Ouvrez la source avant d’agir.'],
- srcThis:['Power cuts and outages · {n}','Stroompannes en storingen · {n}','Pannes et coupures · {n}'], srcAll:['All · {n}','Alle · {n}','Toutes · {n}'],
+ srcThis:['Power cuts and outages · {n}','Stroompannes en storingen · {n}','Pannes et coupures · {n}'], srcThis27:['2027 · {n}','2027 · {n}','2027 · {n}'], srcAll:['All · {n}','Alle · {n}','Toutes · {n}'],
  srcUnc:['name not confirmed','naam niet bevestigd','nom non confirmé'],
  morning:['Good morning','Goedemorgen','Bonjour'], afternoon:['Good afternoon','Goedemiddag','Bon après-midi'], evening:['Good evening','Goedenavond','Bonsoir'],
  sub0:['Nothing needs you right now.','Niets vraagt nu je aandacht.','Rien ne demande votre attention.'],
@@ -136,7 +136,7 @@ const T={
  emergency:['Emergency: 112 · Info: be-alert.be · crisiscenter.be','Nood: 112 · Info: be-alert.be · crisiscentrum.be','Urgence : 112 · Info : be-alert.be · centredecrise.be'],
  perDay:['per day','per dag','par jour'], reset:['Clear all ticks','Alle vinkjes wissen','Effacer toutes les coches'], sure:['Tap again to clear','Tik nogmaals om te wissen','Touchez encore pour effacer'],
 };
-kitText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();
+kitText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();Object.assign(T,(window.OVRIN_AREAS||{}).t||{});
 /* ---------- state (stored on this device only) ---------- */
 const DEF={lang:(LANGS.includes((navigator.language||'en').slice(0,2))?(navigator.language||'en').slice(0,2):'en'),name:'',page:'ovrin',ed:'ovrin',
  h:{adults:1,older:0,kids:0,babies:0,flags:{preg:false,rx:false,fridge:false,device:false,mob:false},
@@ -459,9 +459,12 @@ const DOMS={
  internet:{i:["Internet and phone network outages. When they fail, official alerts reach you by FM radio instead.", "Storingen van internet en telefoonnetwerk. Vallen ze uit, dan bereiken officiële berichten je via FM-radio.", "Pannes d’internet et du réseau téléphonique. En cas de coupure, les alertes officielles passent par la radio FM."],n:['Internet','Internet','Internet'],a:['Download offline maps and keep the FM radio within reach.','Download offline kaarten en hou de FM-radio binnen bereik.','Téléchargez les cartes hors ligne et gardez la radio FM à portée.']},
  security:{i:["Terror threat level and security incidents. A higher level can close places and slow transport.", "Terreurdreigingsniveau en veiligheidsincidenten. Een hoger niveau kan plaatsen sluiten en vervoer vertragen.", "Niveau de la menace terroriste et incidents de sécurité. Un niveau plus élevé peut fermer des lieux et ralentir les transports."],n:['Security','Veiligheid','Sécurité'],a:['Follow police instructions and avoid crowded places if advised.','Volg de instructies van de politie en mijd drukke plaatsen als dat wordt aangeraden.','Suivez les consignes de la police et évitez les lieux très fréquentés si c’est conseillé.']},
  radiation:{i:["Radiation readings near Belgian nuclear sites. Confirmed rises are rare and always come with official instructions.", "Stralingsmetingen bij Belgische nucleaire sites. Bevestigde stijgingen zijn zeldzaam en komen altijd met officiële instructies.", "Mesures de radiation près des sites nucléaires belges. Les hausses confirmées sont rares et viennent toujours avec des consignes officielles."],n:['Radiation','Straling','Radiation'],a:['Go indoors, close windows, listen to the radio. Take iodine only when the authorities say so.','Ga naar binnen, sluit ramen, luister naar de radio. Neem jodium alleen als de overheid het zegt.','Rentrez, fermez les fenêtres, écoutez la radio. Ne prenez l’iode que sur consigne des autorités.']},
- official:{i:["Notices from the Belgian Crisis Centre and other authorities. These are instructions to follow, not rumours.", "Berichten van het Nationaal Crisiscentrum en andere overheden. Dit zijn instructies om te volgen, geen geruchten.", "Avis du Centre de crise national et d’autres autorités. Ce sont des consignes à suivre, pas des rumeurs."],n:['Official notices','Officiële berichten','Avis officiels'],a:['Read the official notice in full and follow it.','Lees het officiële bericht volledig en volg het.','Lisez l’avis officiel en entier et suivez-le.']},
+ official:{i:["Notices from the Belgian Crisis Centre and other authorities. These are instructions to follow.", "Berichten van het Nationaal Crisiscentrum en andere overheden. Dit zijn instructies om te volgen.", "Avis du Centre de crise national et d’autres autorités. Ce sont des consignes à suivre."],n:['Official notices','Officiële berichten','Avis officiels'],a:['Read the official notice in full and follow it.','Lees het officiële bericht volledig en volg het.','Lisez l’avis officiel en entier et suivez-le.']},
  social:{i:["Patterns on social media, such as panic buying. Unconfirmed; useful only as an early hint.", "Patronen op sociale media, zoals hamsteren. Onbevestigd; alleen nuttig als vroege hint.", "Tendances sur les réseaux sociaux, comme les achats de panique. Non confirmées ; utiles seulement comme indice précoce."],n:['Media patterns','Mediapatronen','Tendances médias'],a:['Unconfirmed pattern: check official sites first; no panic buying.','Onbevestigd patroon: controleer eerst officiële sites; niet hamsteren.','Tendance non confirmée : vérifiez d’abord les sites officiels ; pas d’achats de panique.']},
 };
+const AR=window.OVRIN_AREAS||{groups:[],doms:{},from:[],kw:[],t:{},ev:{},watch:{}},WATCHED=Object.keys(DOMS);Object.assign(DOMS,AR.doms);
+/* A signal's area: Sentinel's own, unless a news, cyber, security or media headline names one of the new areas (areas.js). */
+const areaOf=s=>{const d=DOMS[s.dom]?s.dom:'news';if(!AR.from.includes(s.dom||''))return d;const h=[s.t,s.nl,s.fr].join(' ');for(const [k,re] of AR.kw)if(re.test(h))return k;return d};
 function reportCard(w){const c=cur(),lv=c.level,by={};
  for(const s of c.sigs){const k=s.dom||'other',b=by[k]||(by[k]={lv:0,n:0,top:null}),l=shownLv(s);b.n++;if(!b.top||l>b.lv||(l===b.lv&&isOld(b.top,Date.now())&&!isOld(s,Date.now()))){b.lv=Math.max(b.lv,l);b.top=s}}
  const doms=Object.keys(by).sort((a,b)=>by[b].lv-by[a].lv||by[b].n-by[a].n),total=c.count||c.sigs.length;
@@ -478,7 +481,7 @@ function reportCard(w){const c=cur(),lv=c.level,by={};
   <div class="row" style="gap:18px"><button class="linkbtn" data-week="${w}">${t('openWeek')}</button><button class="linkbtn" data-go="sentinel">${t('allSignals')}</button></div></div>`}
 /* ---------- the 2027 edition and the source list (data: editions.js) ---------- */
 const ED=window.OVRIN_ED||{themes:[],sources:[],types:{}};
-let SRCALL=false,SRCPG=0,SRCOPEN=false;const SPP=6;
+let STH='',SRCALL=false,SRCPG=0,SRCOPEN=false;const SPP=6;
 const UC=['#1FA463','var(--ignite)','var(--flare)'],US=['2.4s','1.2s','.6s'];
 const edTag=e=>t(e==='o'?'edO':e==='y'?'edY':'edB');
 /* x[7] = {p: when the source published it, ex: 1 link opened and matches, 2 link found but not openable}. p with a
@@ -487,12 +490,34 @@ const srcWhen=p=>{if(!p)return '';if(/Z$/.test(p)||p.length===10)return fmtWhen(
 const srcNote=x=>{const m=x[7]||{},link=/^https:\/\//.test(x[5]||'');const a=m.p?t('pubAt',{d:srcWhen(m.p)})+'. ':m.ex===1?t('srcNoDate')+' ':'';
  return a+(m.ex===1?t('srcExact',{d:fmtWhen(ED.checked)}):m.ex===2?t('srcUnch'):link?t('srcHome'):t('srcNone'))};
 const srcRow=x=>`<div class="src">${/^https:\/\//.test(x[5]||'')?`<a href="${esc(x[5])}" target="_blank" rel="noopener">${esc(x[1])}</a>`:`<strong>${esc(x[1])}</strong>`}<span>${esc(tr(x[4]))}</span><span><span class="tag">${esc(tr(ED.types[x[2]]||[x[2],x[2],x[2]]))}</span><span class="tag">${edTag(x[3])}</span>${x[6]?`<span class="tag">${t('srcUnc')}</span>`:''}</span><span class="muted" style="font-size:14px">${esc(srcNote(x))}</span></div>`;
-const srcFor=()=>ED.sources.filter(x=>x[3]==='b'||x[3]===(S.ed==='y27'?'y':'o'));
+/* Which source list a page shows: the 2027 page its own ('y'), the Sentinel page the blackout list ('o'); 'b' is on both. */
+let SRCED='o';
+const srcFor=()=>ED.sources.filter(x=>x[3]==='b'||x[3]===SRCED);
 function sourcesCard(){const mine=srcFor(),list=SRCALL?ED.sources:mine,n=list.length,pages=Math.ceil(n/SPP);SRCPG=Math.max(0,Math.min(SRCPG,pages-1));const a=SRCPG*SPP,b=Math.min(n,a+SPP);
  return `<div class="card" id="srcCard"><span class="lbl">${t('srcT')}</span><p class="muted" style="font-size:14px">${t('srcIntro',{n:ED.sources.length})}</p>
-  <details class="more"${SRCOPEN?' open':''}><summary>${t('srcShow')}</summary><div class="cats"><button class="cat" id="srcMine" data-srcall="0" aria-pressed="${!SRCALL}">${t('srcThis',{n:mine.length})}</button><button class="cat" id="srcEvery" data-srcall="1" aria-pressed="${SRCALL}">${t('srcAll',{n:ED.sources.length})}</button></div>
+  <details class="more"${SRCOPEN?' open':''}><summary>${t('srcShow')}</summary><div class="cats"><button class="cat" id="srcMine" data-srcall="0" aria-pressed="${!SRCALL}">${t(SRCED==='y'?'srcThis27':'srcThis',{n:mine.length})}</button><button class="cat" id="srcEvery" data-srcall="1" aria-pressed="${SRCALL}">${t('srcAll',{n:ED.sources.length})}</button></div>
   <div>${list.slice(a,b).map(srcRow).join('')}</div>
   <div class="pager"><button class="btn" id="srcPrev" data-srcpg="-1" ${SRCPG?'':'disabled'}>${t('prev')}</button><span class="num" style="font-size:14px" aria-live="polite">${t('range',{a:a+1,b,n})}</span><button class="btn" id="srcNext" data-srcpg="1" ${SRCPG<pages-1?'':'disabled'}>${t('next')}</button></div></details></div>`}
+function themesCard(){const th=ED.themes;if(!th.length)return'';if(!th.some(x=>x.k===STH))STH=th[0].k;const c=th.find(x=>x.k===STH),ss=c.s.map(i=>ED.sources.find(x=>x[0]===i)).filter(Boolean);
+ return `<div class="card"><span class="lbl">${t('themes')}</span>
+  <div class="cats grid" role="tablist" aria-label="${t('themes')}">${th.map(x=>`<button role="tab" class="cat" id="th-${x.k}" data-th="${x.k}" aria-selected="${x.k===STH}" aria-controls="thp" tabindex="${x.k===STH?0:-1}"><span class="dot" style="background:${UC[x.u]};border-radius:50%"></span>${esc(tr(x.n))}</button>`).join('')}</div>
+  <div id="thp" role="tabpanel" aria-labelledby="th-${c.k}" class="stack" style="gap:12px">
+   <div class="sec"><span class="lbl">${t('says')}</span><p>${esc(tr(c.says))}</p></div>
+   <div class="sec"><span class="lbl">${t('hints')}</span><p>${esc(tr(c.hint))}</p></div>
+   <div class="sec"><div class="todo" style="--tc:${UC[c.u]};--bs:${US[c.u]}"><span class="blink" aria-hidden="true"></span><div class="stack do" style="gap:2px"><span class="tl">${t('doNowT')} · ${tr(T.urg)[c.u]}</span><ul>${tr(c.act).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div></div>
+    <p class="legend">${tr(T.legend).map((x,i)=>`<span><i style="background:${UC[i]}"></i>${esc(x)}</span>`).join('')}</p></div>
+   <div class="sec"><span class="lbl">${t('thSrc')}</span>${ss.length?`<div>${ss.slice(0,3).map(srcRow).join('')}</div>`:`<p class="note">${t('thNoSrc')}</p>`}
+    <div><a class="linkbtn" href="#srcCard">${t('allSrc',{n:srcFor().length})}</a></div></div>
+  </div></div>`}
+/* 2027 (restored 2026-11-30 as its own page, reached from Today and Check; the owner: "where and how do people using the
+   app can find info to help them know what to expect in 2027 and how to prepare themselves for that???"). */
+function page2027(){SRCED='y';return header()+`
+ <button class="linkbtn kback" data-go="ovrin">${t('toToday')}</button>
+ <div class="stack"><h1>2027</h1><p class="muted">${t('y27sub')}</p></div>
+ ${themesCard()}
+ <div class="card"><span class="lbl">${t('alsoT')}</span><p>${esc(tr(ED.other))}</p><p>${esc(tr(ED.leftOut))}</p><p class="note">${t('y27note',{a:esc(ED.srcSays),b:esc(ED.srcHint),da:esc(fmtWhen(ED.srcSaysAt,true)),db:esc(fmtWhen(ED.srcHintAt,true))})}</p></div>
+ ${sourcesCard()}`}
+const y27Btn=()=>`<button class="tile neutral" data-go="y27"><span class="k">${t('y27Go')}</span><span class="v">${t('y27Tile')}</span></button>`;
 function pageMap(){return header()+mapStay(cur().level)+(window.OvrinEscape?window.OvrinEscape.html(S.lang):'')}
 function pageOvrin(){const hr=new Date().getHours(),g=hr<12?'morning':hr<18?'afternoon':'evening',w=curWeek(),left=wLeft(w),wk=weakest(),
   all=allItems(),dn=all.filter(i=>S.ticks[i.id]).length,lv=cur().level;
@@ -509,6 +534,7 @@ function pageOvrin(){const hr=new Date().getHours(),g=hr<12?'morning':hr<18?'aft
   <button class="tile ${left.length?'t-flare':'t-mint'}" data-week="${w}"><span class="k">${t('week')} ${String(w).padStart(2,'0')}</span><span class="v">${left.length?t('left',{n:left.length,e:wCost(w)}):t('weekDone')}</span></button>
   <button class="tile neutral" data-go="kit"><span class="k">${t('autonomy')}</span><span class="v">${kitKnown()?t('days',{n:wk.d})+' · '+t('weakest',{x:t(wk.k).toLowerCase()}):t('kitAskTile')}</span></button>
   <button class="tile ${dn?'t-mint':'neutral'}" data-go="${kitKnown()?'kit':'home'}"><span class="k">${t('doneItems')}</span><span class="v">${kitKnown()?t('ofItems',{a:dn,b:all.length}):t('kitAskBtn')}</span></button>
+  ${y27Btn()}
  </div>`}
 
 /* Signals grouped by area, one area open at a time, so the page stays short on any screen.
@@ -533,33 +559,55 @@ const miniRow=s=>{const fl=foreign(s),ti=pricePlain(s)||plainTitle(s,sigT,d=>fmt
  return `<div class="sig"><div class="stack" style="gap:4px;min-width:0"><a href="${/^https?:\/\//.test(s.u)?esc(s.u):'#'}" target="_blank" rel="noopener" style="overflow-wrap:anywhere"${fl?` lang="${fl}"`:''}>${esc(ti)}</a>${w?`<span class="muted" style="font-size:14px">${esc(w)}</span>`:''}</div></div>`};
 function watchCard(){const L=ovrinLists(view().sigs),one=(k,rows)=>rows.length?`<details class="more"><summary>${t(k,{n:rows.length})}</summary><p class="muted" style="font-size:14px">${t(k+'Note')}</p><div>${rows.map(miniRow).join('')}</div></details>`:'';
  const x=one('listMacro',L.macro)+one('listFar',L.far);return x?`<div class="card"><span class="lbl">${t('listOther')}</span><p class="muted" style="font-size:14px">${t('listInfo')}</p>${x}</div>`:''}
-function catsOf(){const by={};for(const s of ovrinLists(view().sigs).now){const k=DOMS[s.dom]?s.dom:'other';(by[k]||(by[k]=[])).push(s)}
+function catsOf(){const by={};for(const s of ovrinLists(view().sigs).now){const k=areaOf(s);(by[k]||(by[k]=[])).push(s)}
  for(const k in by)by[k].sort((a,b)=>shownLv(b)-shownLv(a)||placeRank(a)-placeRank(b)||(whenOf(b)>whenOf(a)?1:-1));
- return Object.keys(by).sort((a,b)=>shownLv(by[b][0])-shownLv(by[a][0])||by[b].length-by[a].length).map(k=>({k,s:by[k]}))}
+ return by}
 const catName=k=>DOMS[k]?tr(DOMS[k].n):t('otherCat');
 const isStrong=s=>/OFFICIAL|MEASURED/i.test(s.g||s.type||'');
 const sigRow=s=>{const lv=shownLv(s),fl=foreign(s),g=gradeText(s),old=isOld(s);
  return `<div class="sig"><span class="dot" style="background:${SEVC[lv]}"></span><div class="stack" style="gap:4px;min-width:0"><a href="${/^https?:\/\//.test(s.u)?esc(s.u):'#'}" target="_blank" rel="noopener" style="overflow-wrap:anywhere"${fl?` lang="${fl}"`:''}>${esc(plainTitle(s,sigT,d=>fmtWhen(d)))}</a><div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill">${old?t('oldPill'):tr(T.lvl)[lv]}</span>${s.pl==='world'?`<span class="pill">${t('elsewhere')}</span>`:''}${fl?`<span class="pill">${t('inLang',{x:t('lang_'+fl)})}</span>`:''}</div>${isCyberNews(s)?`<span style="font-size:14px">${t('cyberDo')}</span>`:''}${sigWhen(s)?`<span class="muted" style="font-size:14px">${esc(sigWhen(s))}</span>`:''}${g?`<details class="more"><summary>${t('details')}</summary><span class="muted" style="font-size:14px">${esc(g)}</span></details>`:''}</div></div>`};
-function signalsCard(){const cs=catsOf();
- if(!cs.length)return `<div class="card"><span class="lbl">${t('signals')}</span><p class="muted">${t('calmAll')}</p></div>`;
- if(!cs.some(x=>x.k===SCAT)){SCAT=cs[0].k;SPG=0;SALL=false}
- const c=cs.find(x=>x.k===SCAT),n=c.s.length,lvl=tr(T.lvl)[shownLv(c.s[0])],pages=Math.ceil(n/PG);SPG=Math.max(0,Math.min(SPG,pages-1));
- const a=SPG*PG,b=Math.min(n,a+PG),D=DOMS[c.k];
- const hl=[n===1?t('hlOne',{lvl}):t('hlCount',{n,lvl}),t('hlSrc',{a:c.s.filter(isStrong).length,n})];const u=Math.min(2,shownLv(c.s[0]));
- return `<div class="card"><span class="lbl">${t('signals')}</span><p class="muted" style="font-size:14px">${t('sigIntro')}</p>
-  <div class="cats" role="tablist" aria-label="${t('signals')}">${cs.map(x=>`<button role="tab" class="cat" id="cat-${x.k}" data-cat="${x.k}" aria-selected="${x.k===SCAT}" aria-controls="catp" tabindex="${x.k===SCAT?0:-1}"><span class="dot" style="background:${SEVC[shownLv(x.s[0])]}"></span>${esc(catName(x.k))}<span class="num">${x.s.length}</span></button>`).join('')}</div>
-  <div id="catp" role="tabpanel" aria-labelledby="cat-${c.k}" class="stack" style="gap:12px">
-   <div class="sec"><span class="lbl">${t('about')}</span><p>${D&&D.i?tr(D.i):t('otherCat')}</p></div>
-   <div class="sec"><span class="lbl">${t('keyHl')}</span><ul>${hl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-    ${D?`<div class="todo" style="--tc:${UC[u]};--bs:${US[u]}"><span class="blink" aria-hidden="true"></span><div class="stack" style="gap:2px"><span class="tl">${t('doNowT')} · ${tr(T.urg)[u]}</span><span>${esc(tr(D.a))}</span></div></div><p class="legend">${tr(T.legend).map((x,i)=>`<span><i style="background:${UC[i]}"></i>${esc(x)}</span>`).join('')}</p>`:''}</div>
-   <div class="sec"><span class="lbl">${t('top3')}</span><div>${c.s.slice(0,3).map(sigRow).join('')}</div></div>
+/* Highest level and number of signals in a list of areas; -1 when none has a signal. */
+const lvOf=(by,ks)=>Math.max(-1,...ks.map(k=>by[k]?shownLv(by[k][0]):-1)),nOf=(by,ks)=>ks.reduce((n,k)=>n+(by[k]?by[k].length:0),0);
+const dotOf=l=>l<0?'var(--line)':SEVC[l];
+/* What already happened in an area, each with its source (areas.js), and where to look yourself. */
+function evRows(k){const ev=AR.ev[k]||[];if(!ev.length)return '';const row=e=>`<div class="sig"><div class="stack" style="gap:4px;min-width:0"><span><strong>${esc(fmtWhen(e.d))}</strong> · ${esc(tr(e.t))}</span>${e.m?`<span class="muted" style="font-size:14px">${esc(tr(e.m))}</span>`:''}<a href="${esc(e.u)}" target="_blank" rel="noopener" style="font-size:14px;overflow-wrap:anywhere">${esc(e.p)}</a></div></div>`;
+ return `<div class="sec"><span class="lbl">${t('evT')}</span><p class="muted" style="font-size:14px">${t('evNote',{d:esc(fmtWhen(AR.checked))})}</p><div>${ev.slice(0,2).map(row).join('')}</div>${ev.length>2?`<details class="more"><summary>${t('evMore',{n:ev.length-2})}</summary><div>${ev.slice(2).map(row).join('')}</div></details>`:''}</div>`}
+function watchRows(k){const w=AR.watch[k]||[];if(!w.length)return '';
+ return `<details class="more"><summary>${t('watchT',{n:w.length})}</summary><p class="muted" style="font-size:14px">${t('watchNote')}</p><div>${w.map(x=>`<div class="sig"><div class="stack" style="gap:2px;min-width:0"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(x.p)}</a><span class="muted" style="font-size:14px">${esc(tr(x.s))}</span></div></div>`).join('')}</div></details>`}
+/* Every area, in six groups (areas.js); one group and one area open at a time. Calm is said only for areas Sentinel
+   really scans, and never as a full all-clear while a source is failing. */
+let SGRP='',PICKED=false;  // PICKED: the reader chose a group or area, so new data no longer moves the view
+function signalsCard(){const by=catsOf(),G=AR.groups;if(!G.length)return '';
+ if(!PICKED||!G.some(g=>g.k===SGRP)){const best=[...G].sort((x,y)=>lvOf(by,y.a)-lvOf(by,x.a)||nOf(by,y.a)-nOf(by,x.a))[0];if(best.k!==SGRP){SGRP=best.k;SCAT=''}}
+ const g=G.find(x=>x.k===SGRP);
+ if(!g.a.includes(SCAT)||!PICKED&&SCAT!==[...g.a].sort((x,y)=>lvOf(by,[y])-lvOf(by,[x])||nOf(by,[y])-nOf(by,[x]))[0]){SCAT=[...g.a].sort((x,y)=>lvOf(by,[y])-lvOf(by,[x])||nOf(by,[y])-nOf(by,[x]))[0];SPG=0;SALL=false}
+ const k=SCAT,ss=by[k]||[],n=ss.length,D=DOMS[k],pages=Math.max(1,Math.ceil(n/PG));SPG=Math.max(0,Math.min(SPG,pages-1));
+ const a=SPG*PG,b=Math.min(n,a+PG),fails=LIVE&&LIVE.failing?LIVE.failing.length:0,watched=WATCHED.includes(k);
+ const tab=(id,key,on,lv,num,label,panel)=>`<button role="tab" class="cat" id="${id}" ${key} aria-selected="${on}" aria-controls="${panel}" tabindex="${on?0:-1}"><span class="dot" style="background:${dotOf(lv)}"></span>${esc(label)}${num?`<span class="num">${num}</span>`:''}</button>`;
+ let body;
+ if(n){const lvl=tr(T.lvl)[shownLv(ss[0])],u=Math.min(2,shownLv(ss[0]));
+  const hl=[n===1?t('hlOne',{lvl}):t('hlCount',{n,lvl}),t('hlSrc',{a:ss.filter(isStrong).length,n})];
+  body=`<div class="sec"><span class="lbl">${t('keyHl')}</span><ul>${hl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${watched?'':`<p class="muted" style="font-size:14px">${t('pickedUp')}</p>`}
+    <div class="todo" style="--tc:${UC[u]};--bs:${US[u]}"><span class="blink" aria-hidden="true"></span><div class="stack" style="gap:2px"><span class="tl">${t('doNowT')} · ${tr(T.urg)[u]}</span><span>${esc(tr(D.a))}</span></div></div><p class="legend">${tr(T.legend).map((x,i)=>`<span><i style="background:${UC[i]}"></i>${esc(x)}</span>`).join('')}</p></div>
+   <div class="sec"><span class="lbl">${t('top3')}</span><div>${ss.slice(0,3).map(sigRow).join('')}</div></div>
    <div class="sec"><span class="lbl">${t('overview')}</span>
     <div><button class="btn" id="sAll" aria-expanded="${SALL}" aria-controls="sList">${SALL?t('hideAll'):t('showAll',{n})}</button></div>
-    ${SALL?`<div id="sList"><div class="field"><label for="sSort">${t('sortBy')}</label><select id="sSort"><option value="lv" ${SSORT==='lv'?'selected':''}>${t('sortLv')}</option><option value="new" ${SSORT==='new'?'selected':''}>${t('sortNew')}</option></select></div>${(SSORT==='new'?[...c.s].sort((x,y)=>whenOf(y)>whenOf(x)?1:whenOf(y)<whenOf(x)?-1:y.lv-x.lv):c.s).slice(a,b).map(sigRow).join('')}${pages>1?`<div class="pager"><button class="btn" id="sPrev" data-spg="-1" ${SPG?'':'disabled'}>${t('prev')}</button><span class="num" aria-live="polite">${b>a+1?t('range',{a:a+1,b,n}):t('range',{a:b,b,n}).replace(/^\d+–/,'')}</span><button class="btn" id="sNext" data-spg="1" ${SPG<pages-1?'':'disabled'}>${t('next')}</button></div>`:''}</div>`:''}
+    ${SALL?`<div id="sList"><div class="field"><label for="sSort">${t('sortBy')}</label><select id="sSort"><option value="lv" ${SSORT==='lv'?'selected':''}>${t('sortLv')}</option><option value="new" ${SSORT==='new'?'selected':''}>${t('sortNew')}</option></select></div>${(SSORT==='new'?[...ss].sort((x,y)=>whenOf(y)>whenOf(x)?1:whenOf(y)<whenOf(x)?-1:y.lv-x.lv):ss).slice(a,b).map(sigRow).join('')}${pages>1?`<div class="pager"><button class="btn" id="sPrev" data-spg="-1" ${SPG?'':'disabled'}>${t('prev')}</button><span class="num" aria-live="polite">${b>a+1?t('range',{a:a+1,b,n}):t('range',{a:b,b,n}).replace(/^\d+–/,'')}</span><button class="btn" id="sNext" data-spg="1" ${SPG<pages-1?'':'disabled'}>${t('next')}</button></div>`:''}</div>`:''}
+   </div>`}
+ else body=`<div class="sec"><p>${watched?t('calmArea')+(fails?' '+t('calmFail',{n:fails}):''):t('notWatched')}</p>
+    <div class="todo" style="--tc:${UC[0]};--bs:${US[0]}"><div class="stack" style="gap:2px"><span class="tl">${t('beReady')}</span><span>${esc(tr(D.a))}</span></div></div></div>`;
+ return `<div class="card"><span class="lbl">${t('signals')}</span><p class="muted" style="font-size:14px">${t('sigIntro2')}</p>
+  <div class="cats grid" role="tablist" aria-label="${t('areasT')}">${G.map(x=>tab('grp-'+x.k,`data-grp="${x.k}"`,x.k===SGRP,lvOf(by,x.a),nOf(by,x.a),tr(x.n),'grpp')).join('')}</div>
+  <div id="grpp" role="tabpanel" aria-labelledby="grp-${g.k}" class="stack" style="gap:12px">
+   <div class="cats grid${g.a.length>2?' grid3':''}" role="tablist" aria-label="${esc(tr(g.n))}">${g.a.map(x=>tab('cat-'+x,`data-cat="${x}"`,x===k,lvOf(by,[x]),nOf(by,[x]),catName(x),'catp')).join('')}</div>
+   <div id="catp" role="tabpanel" aria-labelledby="cat-${k}" class="stack" style="gap:12px">
+    <div class="sec"><span class="lbl">${t('about')}</span><p>${esc(tr(D.i))}</p></div>
+    ${body}
+    ${evRows(k)}${watchRows(k)}
    </div></div></div>`}
 function dayBar(){const ds=dayList().filter(d=>!LIVE||d.d!==LIVE.updated.slice(0,10)||d.d===SDAY);if(!LIVE)return '';
  return `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">${ds.length?`<div class="field" style="flex:1;min-width:150px"><label for="sDay">${t('dayPick')}</label><select id="sDay"><option value="">${t('dayLive')}</option>${ds.map(d=>`<option value="${d.d}" ${d.d===SDAY?'selected':''}>${esc(fmtWhen(d.d))}</option>`).join('')}</select></div>`:''}<button class="btn" id="refLive">${t('refresh')}</button></div>${ds.length?`<p class="muted" style="font-size:14px">${t('dayNote',{n:12})}</p>`:''}`}
-function pageSentinel(){const V=view(),lv=V.level,past=!!V.day;
+function pageSentinel(){SRCED='o';const V=view(),lv=V.level,past=!!V.day;
  const doCard=(l,title)=>`<div class="card do"><span class="lbl" style="color:${l===lv?'var(--text)':'var(--text3)'}">${title}</span><ul>${tr(DO[l]).map(x=>`<li>${x}</li>`).join('')}</ul>${l===lv?`<button class="linkbtn" data-go="kit">${t('openKit')}</button>`:''}</div>`;
  return header()+`
  <button class="linkbtn kback" data-go="ovrin" id="toToday">${t('toToday')}</button>
@@ -628,8 +676,8 @@ function printDoc(){return '<!doctype html><html lang="'+S.lang+'"><head><meta c
 let DL=null,printMsg='';
 function doPrint(){if(!DL){try{window.print()}catch(x){}return}
  DL.save({filename:'ovrin-sentinel-kit.html',data:printDoc()}).then(()=>{printMsg=t('saved');render(true)}).catch(e=>{if(e&&e.code==='declined')return;printMsg=t('printFail');render(true)})}
-const PAGES={ovrin:pageOvrin,sentinel:pageSentinel,kit:kitPage,check:pageCheck,home:pageHome,map:pageMap};
-const TABS=['ovrin','kit','check','map'],tabOf=p=>p==='sentinel'?'ovrin':p;
+const PAGES={ovrin:pageOvrin,sentinel:pageSentinel,y27:page2027,kit:kitPage,check:pageCheck,home:pageHome,map:pageMap};
+const TABS=['ovrin','kit','check','map'],tabOf=p=>p==='sentinel'||p==='y27'?'ovrin':p;
 const tabName=p=>t({ovrin:'tabToday',kit:'tabReady',check:'tabCheck',map:'map'}[p]);
 function render(keepFocus){
  const f=keepFocus&&document.activeElement&&document.activeElement.id;
@@ -657,7 +705,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(d.go){go(d.go);return}
  if(d.srcall){SRCOPEN=true;SRCALL=d.srcall==='1';SRCPG=0;render();const nb=$(SRCALL?'srcEvery':'srcMine');if(nb)nb.focus();return}
  if(d.srcpg){SRCOPEN=true;SRCPG+=+d.srcpg;render();const nb=$(d.srcpg==='1'?'srcNext':'srcPrev'),ob=$(d.srcpg==='1'?'srcPrev':'srcNext');if(nb&&!nb.disabled)nb.focus();else if(ob)ob.focus();return}
- if(d.cat){SCAT=d.cat;SPG=0;SALL=false;render();if($('cat-'+d.cat))$('cat-'+d.cat).focus();return}
+ if(d.th){STH=d.th;render();if($('th-'+d.th))$('th-'+d.th).focus();return}
+ if(d.grp){PICKED=true;SGRP=d.grp;SCAT='';SPG=0;SALL=false;render();if($('grp-'+d.grp))$('grp-'+d.grp).focus();return}
+ if(d.cat){PICKED=true;SCAT=d.cat;SPG=0;SALL=false;render();if($('cat-'+d.cat))$('cat-'+d.cat).focus();return}
  if(b.id==='sAll'){SALL=!SALL;SPG=0;render();if($('sAll'))$('sAll').focus();return}
  if(d.spg){SPG+=+d.spg;render();const nb=$(d.spg==='1'?'sNext':'sPrev'),ob=$(d.spg==='1'?'sPrev':'sNext');if(nb&&!nb.disabled)nb.focus();else if(ob)ob.focus();return}
  if(b.id==='allowLive'){askLive();return}

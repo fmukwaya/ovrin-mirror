@@ -75,6 +75,7 @@ p{margin:0}
 
 /* signal tiles: text on a signal is always Void */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
 .tile{border:0;text-align:left;border-radius:18px;padding:14px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:var(--void)}
 .tile .k{font:500 14px var(--mono);letter-spacing:.02em;overflow-wrap:anywhere;text-transform:uppercase}
 .tile .v{font-size:17px;font-weight:600;line-height:1.15}
@@ -165,12 +166,14 @@ body.kflow .tabs{display:none}
 /* sentinel */
 .sig{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
 .sig .dot{margin-top:7px}
+.sig .stack>a{display:flex;align-items:center;min-height:44px}
 .pill{font:500 14px var(--sans);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--text2);white-space:nowrap}
 .cats{display:flex;flex-wrap:wrap;gap:6px}
 .cat{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--raised);font-size:14px;font-weight:500}
 .cat .num{font-size:14px}
 .cats.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cats.grid .cat{border-radius:14px;text-align:left;line-height:1.2;padding:8px 10px;min-width:0;overflow-wrap:break-word}
+.cats.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cat[aria-selected="true"],.cat[aria-pressed="true"]{background:var(--text);color:var(--ground);border-color:transparent}
 .cat[aria-selected="true"] .num{color:var(--ground)}
 .sec{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
@@ -248,4 +251,5 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <script src="guide.js" charset="utf-8"></script>
 <script src="ovrin-talk.js" charset="utf-8"></script>
 <script src="four.js" charset="utf-8"></script>
+<script src="areas.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>

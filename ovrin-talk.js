@@ -141,11 +141,11 @@
     else line = [`${L[lv]}. Nothing in Belgium needs action today.`, `${L[lv]}. In België hoeft vandaag niets te gebeuren.`, `${L[lv]}. Rien à faire en Belgique aujourd’hui.`][i];
     const quiet = HOME_AREAS.filter(k => !by[k]).map(k => AREAS[lang][k].toLowerCase());
     const todo = (lv >= 3 ? TODO.act : urgent.length ? TODO.prep : TODO.calm)[i];
-    const failing = live.failing || [], rumours = ((live.checks || {}).claims || []).filter(c => c.rumour), f = failing.length, names = failing.map(x => x.name).join(', ');
+    const failing = live.failing || [], traced = ((live.checks || {}).claims || []).filter(c => c.rumour), f = failing.length, names = failing.map(x => x.name).join(', ');
     return { level: lv, levelName: L[lv], line, stale, ageMin, takeaways: take, quiet, changes: changes(live, lang), todo,
       sure: f ? [`${f} source${f > 1 ? 's are' : ' is'} not answering (${names}). The rest answered.`, `${f} ${pl(f, 'bron antwoordt', 'bronnen antwoorden')} niet (${names}). De rest antwoordde.`, `${f} ${pl(f, 'source ne répond', 'sources ne répondent')} pas (${names}). Les autres ont répondu.`][i]
         : ['Every source answered in the last scan.', 'Elke bron antwoordde bij de laatste scan.', 'Toutes les sources ont répondu au dernier relevé.'][i],
-      rumours, count: live.count || (live.sigs || []).length, updated: live.updated };
+      traced, count: live.count || (live.sigs || []).length, updated: live.updated };
   }
 
   function matchClaim(text, claims) {
@@ -160,14 +160,18 @@
     return score >= 4 ? best : null;
   }
 
-  const VERDICTS = { en: { TRUE: 'True', FALSE: 'False', PARTLY: 'Partly true', 'NOT CONFIRMED': 'Not confirmed' },
-    nl: { TRUE: 'Waar', FALSE: 'Onwaar', PARTLY: 'Deels waar', 'NOT CONFIRMED': 'Niet bevestigd' },
-    fr: { TRUE: 'Vrai', FALSE: 'Faux', PARTLY: 'Partiellement vrai', 'NOT CONFIRMED': 'Non confirmé' } };
+  /* Evidence grades, not true/false stamps (the owner 2026-11-30: "rectify this ... like a true investigator and analyst would do").
+     Each claim is traced to the sources it rests on; the grade says how far that trail goes. The register's codes stay as they are. */
+  const VERDICTS = { en: { TRUE: 'Confirmed by the sources', FALSE: 'The sources say otherwise', PARTLY: 'Partly confirmed', 'NOT CONFIRMED': 'Still being traced: no primary source in hand yet' },
+    nl: { TRUE: 'Bevestigd door de bronnen', FALSE: 'De bronnen zeggen iets anders', PARTLY: 'Deels bevestigd', 'NOT CONFIRMED': 'Nog in onderzoek: nog geen primaire bron in handen' },
+    fr: { TRUE: 'Confirmé par les sources', FALSE: 'Les sources disent autre chose', PARTLY: 'Partiellement confirmé', 'NOT CONFIRMED': 'En cours de vérification : pas encore de source primaire' } };
   const VERDICT = VERDICTS.en;
+  /* The register's notes may open with its own one-word verdict ("False.", "True, and ..."): the grade above replaces it. */
+  const note = a => { const x = String(a || '').replace(/^(True|False|Partly true|Partly confirmed|Not confirmed)[.:,]?\s*(and\s+)?/i, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
   function claimAnswer(c, lang) {
     lang = okLang(lang); const V = VERDICTS[lang];
     const who = (c.ev || []).map(e => e.p.replace(/\s*\(.*\)$/, '')).filter((p, i, a) => a.indexOf(p) === i);
-    return { intent: 'check', verdict: c.v, text: `${V[c.v] || V['NOT CONFIRMED']}. ${c.a.replace(/^(True|False|Partly true|Partly confirmed)[.:,]\s*/i, '')}` + (who.length ? ` ${['Checked against', 'Gecontroleerd bij', 'Vérifié auprès de'][LI[lang]]} ${who.slice(0, 3).join(', ')}.` : ''),
+    return { intent: 'check', verdict: c.v, text: `${V[c.v] || V['NOT CONFIRMED']}. ${note(c.a)}` + (who.length ? ` ${['Sources traced', 'Nagetrokken bronnen', 'Sources retracées'][LI[lang]]}: ${who.slice(0, 3).join(', ')}.` : ''),
       links: (c.ev || []).map(e => ({ t: e.p, u: e.u })) };
   }
 

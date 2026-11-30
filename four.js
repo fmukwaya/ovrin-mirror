@@ -36,7 +36,7 @@ const FOUR_T={
  rlOther:['It names an official alert system. Check it on the official site before you act: {n}.','Het noemt een officieel alarmsysteem. Controleer het op de officiële site voor je handelt: {n}.','Il cite un système d’alerte officiel. Vérifiez sur le site officiel avant d’agir : {n}.'],
  chkIntro:['Check a message before you act on it, or ask Ovrin.','Controleer een bericht voor je erop reageert, of vraag het Ovrin.','Vérifiez un message avant d’agir, ou demandez à Ovrin.'],
  askT:['Ask Ovrin','Vraag het Ovrin','Demandez à Ovrin'],
- askIntro:['Ask what is happening, what changed, what to do, or whether something you heard is true. Ovrin answers only from Sentinel’s checked data, worked out on this phone.','Vraag wat er gebeurt, wat er veranderde, wat je moet doen, of iets wat je hoorde klopt. Ovrin antwoordt alleen uit de gecontroleerde gegevens van Sentinel, berekend op deze telefoon.','Demandez ce qui se passe, ce qui a changé, quoi faire, ou si ce que vous avez entendu est vrai. Ovrin répond uniquement à partir des données vérifiées de Sentinel, calculées sur ce téléphone.'],
+ askIntro:['Ask what is happening, what changed, what to do, or check something you heard or watched. Ovrin traces each claim to the sources it rests on and says how far that trail goes: confirmed, partly confirmed, still being traced, or the sources say otherwise. Worked out on this phone.','Vraag wat er gebeurt, wat er veranderde, wat je moet doen, of controleer iets wat je hoorde of zag. Ovrin volgt elke bewering terug naar de bronnen waarop ze steunt en zegt hoe ver dat spoor gaat: bevestigd, deels bevestigd, nog in onderzoek, of de bronnen zeggen iets anders. Berekend op deze telefoon.','Demandez ce qui se passe, ce qui a changé, quoi faire, ou vérifiez ce que vous avez entendu ou vu. Ovrin remonte chaque affirmation jusqu’à ses sources et dit jusqu’où mène la piste : confirmé, partiellement confirmé, en cours de vérification, ou les sources disent autre chose. Calculé sur ce téléphone.'],
  askLabel:['Your question','Je vraag','Votre question'],
  askGo:['Ask','Vraag','Demander'], askMic:['Speak','Spreek','Parler'],
  askNoLive:['No live data has arrived yet, so Ovrin cannot answer. Try again in a minute.','Er zijn nog geen live gegevens, dus Ovrin kan niet antwoorden. Probeer het over een minuut opnieuw.','Aucune donnée en direct pour l’instant, Ovrin ne peut pas répondre. Réessayez dans une minute.'],
@@ -110,7 +110,7 @@ function askCard(){const a=ASKA;
   ${a?`<div id="askOut"><p>${esc(a.text)}</p>${(a.links||[]).filter(l=>/^https:\/\//.test(l.u)).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(' · ')}
    <div style="margin-top:8px"><button class="btn" id="askRead" type="button">${t('readT')}</button></div></div>`:''}
   ${SRX()?`<p class="muted" style="font-size:14px">${t('micNote')}</p>`:''}</div>`}
-function pageCheck(){return header()+`<div class="stack"><h2>${t('tabCheck')}</h2><p class="muted">${t('chkIntro')}</p></div>${realCard()}${askCard()}`}
+function pageCheck(){return header()+`<div class="stack"><h2>${t('tabCheck')}</h2><p class="muted">${t('chkIntro')}</p></div>${realCard()}${askCard()}<div class="tiles">${y27Btn()}</div>`}
 function doAsk(q,spoken){ASKQ=String(q||'').slice(0,200);ASKA=askAnswer(ASKQ);ASKSTATE='';render(true);
  if(spoken)speak(ASKA.text);const o=$('askOut');if(o&&!spoken)o.scrollIntoView({block:'nearest'})}
 let REC=null;
