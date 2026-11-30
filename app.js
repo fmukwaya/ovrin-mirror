@@ -136,7 +136,7 @@ const T={
  emergency:['Emergency: 112 · Info: be-alert.be · crisiscenter.be','Nood: 112 · Info: be-alert.be · crisiscentrum.be','Urgence : 112 · Info : be-alert.be · centredecrise.be'],
  perDay:['per day','per dag','par jour'], reset:['Clear all ticks','Alle vinkjes wissen','Effacer toutes les coches'], sure:['Tap again to clear','Tik nogmaals om te wissen','Touchez encore pour effacer'],
 };
-kitText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();Object.assign(T,(window.OVRIN_AREAS||{}).t||{});
+kitText();shopText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();Object.assign(T,(window.OVRIN_AREAS||{}).t||{});
 /* ---------- state (stored on this device only) ---------- */
 const DEF={lang:(LANGS.includes((navigator.language||'en').slice(0,2))?(navigator.language||'en').slice(0,2):'en'),name:'',page:'ovrin',ed:'ovrin',
  h:{adults:1,older:0,kids:0,babies:0,flags:{preg:false,rx:false,fridge:false,device:false,mob:false},
@@ -695,6 +695,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(e.target.id==='scrim'){closeSheet();return}
  if(!b)return;const d=b.dataset;
  if(kitClick(b,d))return;
+ if(shopClick(b,d))return;
  if(earlyClick(b,d))return;
  if(setupClick(b,d))return;
  if(pwaClick(b))return;

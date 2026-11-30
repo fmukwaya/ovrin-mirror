@@ -138,6 +138,20 @@ textarea{background:var(--raised);border:1px solid var(--line);border-radius:10p
 .ktile .kn{font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.ktile .ks{font-size:14px;color:var(--text2)}
 .ktile.dim{opacity:.4}
 .btn.kwide{width:100%;font-weight:600}
+.shhero{background:var(--raised);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.shtotal{font:600 34px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.shsub,.shwarn{margin:0;font-size:14px;color:var(--text2)}.shwarn{color:var(--text)}.shwarn::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--flare);border-radius:2px}
+.shbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.shbar i{display:block;height:100%;background:var(--mint)}.shbar.over i{background:var(--flare)}
+.shform{display:flex;flex-direction:column;gap:6px}.shform label{font-size:15px;font-weight:500}
+.shrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.shrow input[type=text]{flex:1 1 140px;min-width:0}.shrow input.shnum{flex:0 1 96px}
+.shopt{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;margin-top:6px;font-size:16px}.shopt[aria-checked=true]{border-color:var(--text);font-weight:600}
+.shpick{display:flex;flex-direction:column;gap:8px}
+.shlog{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;font-size:16px;color:var(--text)}
+.shlog.draft{color:var(--text2)}.shtag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:4px}
+.shaddp{min-height:44px;font-size:15px}.shpr{min-height:44px;font:500 15px var(--mono)}
+.shmsg{margin:0;font-size:15px;min-height:1px}
+.shplus{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font:600 16px/1 var(--mono);margin-right:6px}
+.shhero .kwide{margin-top:8px}
 .kback{align-self:flex-start}
 .krule{border-left:4px solid var(--flare);background:var(--surface);border-radius:4px 16px 16px 4px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .krule b{font-size:18px;line-height:1.3}
@@ -241,6 +255,7 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <script src="services-data.js" charset="utf-8"></script>
 <script src="escape.js" charset="utf-8"></script>
 <script src="kit.js" charset="utf-8"></script>
+<script src="shop.js" charset="utf-8"></script>
 <script src="early.js" charset="utf-8"></script>
 <script src="feed.js" charset="utf-8"></script>
 <script src="feed-keys.js" charset="utf-8"></script>

@@ -149,6 +149,7 @@ function kitHome(){const wk=weakest(),cw=curWeek(),left=wLeft(cw);
   <div class="stack" style="gap:8px"><span class="lbl" id="ks-l">${t('kFor')}</span><div class="kchips" role="group" aria-labelledby="ks-l">${KSC.map(([k,n])=>`<button class="kchip" data-ks="${k}" id="ks-${k}" aria-pressed="${KS===k}">${tr(n)}</button>`).join('')}</div></div>
   <div class="kgrid">${tiles}</div>
   <button class="btn kwide" data-kv="list" id="kv-list">${t('kList')}</button>
+  <button class="btn kwide" data-kv="shop" id="kv-shop">${t('shBtn')}</button>
   <div class="stack"><div class="row"><button class="btn" id="printBtn">${t('print')}</button><button class="btn" id="resetBtn">${t('reset')}</button></div><p class="muted" style="font-size:14px" role="status">${printMsg?esc(printMsg)+' ':''}${t('printHint')}</p></div>`}
 
 function kRow(i){const tk=S.ticks[i.id],c=cost(i),how=KHOW[i.id];
@@ -182,7 +183,7 @@ function kitPlan(){const p=KP(),i=Math.min(3,p.step);let body;
    :`<button class="btn primary kwide" data-pdone="1" id="pl-done">${t('kDone')}</button><button class="btn kwide" id="printBtn">${t('kPrintPlan')}</button>`}
   ${i>0?`<button class="linkbtn" data-pstep="-1" id="pl-prev">${t('kPrev')}</button>`:''}</div>`}
 
-function kitPage(){document.body.classList.toggle('kflow',KV==='plan');const v=KV==='home'?kitHome():KV==='list'?kitList():KV==='plan'?kitPlan():KV==='setup'?setupView():KV==='dos'?dosView():kitCat(KV);return header()+v}
+function kitPage(){document.body.classList.toggle('kflow',KV==='plan');const v=KV==='home'?kitHome():KV==='list'?kitList():KV==='plan'?kitPlan():KV==='setup'?setupView():KV==='dos'?dosView():KV==='shop'?shopView():kitCat(KV);return header()+v}
 function mapStay(lv){lv=Math.max(0,Math.min(3,lv|0));
  return `<div class="krule"><span class="lbl">${t('mStay')}</span><b>${t('kRule')}</b><p>${t('mLv'+lv)}</p><p class="muted">${t('mShelter')}</p><p class="ksrc">${t('mSrc')}</p></div>`}
 function kitPrintPlan(){const p=KP(),raw=kPl()?kPl().raw().p:{},pos=k=>{const x=raw[k];return x&&x[0]!=null?` (${x[0].toFixed(3)}, ${x[1].toFixed(3)})`:''};
