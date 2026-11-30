@@ -152,7 +152,7 @@ function kitHome(){const wk=weakest(),cw=curWeek(),left=wLeft(cw);
   <div class="stack"><div class="row"><button class="btn" id="printBtn">${t('print')}</button><button class="btn" id="resetBtn">${t('reset')}</button></div><p class="muted" style="font-size:14px" role="status">${printMsg?esc(printMsg)+' ':''}${t('printHint')}</p></div>`}
 
 function kRow(i){const tk=S.ticks[i.id],c=cost(i),how=KHOW[i.id];
- return `<div class="item ${tk?'ticked':''}"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><span class="nm">${tr(i.n)}</span><span class="price">${c?'€'+c:t('free')}</span></div>
+ return `<div class="item ${tk?'ticked':''}"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><span class="nm">${tr(i.n)}</span><span class="price">${c?'€'+c:t('free')}</span></div>${deName(i)}
   ${i.q?`<span class="num" style="color:var(--text)">${i.q()}</span>`:''}<span class="why">${tr(i.y)}</span>
   ${how?`<details class="khow"><summary>${t('kHow')}</summary><ol>${how.map(s=>`<li>${tr(s)}</li>`).join('')}</ol></details>`:''}
   <div class="row"><button class="btn ${tk==='b'?'on':''}" data-tick="${i.id}" data-v="b" aria-pressed="${tk==='b'}">${c?t('bought'):t('doneBtn')}</button>${c?`<button class="btn ${tk==='h'?'on':''}" data-tick="${i.id}" data-v="h" aria-pressed="${tk==='h'}">${t('have')}</button>`:''}</div></div>`}

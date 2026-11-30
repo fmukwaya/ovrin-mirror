@@ -11,7 +11,7 @@ const EARLY_T={
  eLbl:['Official statements and claims, not yet in the news','Officiële verklaringen en beweringen, nog niet in het nieuws','Déclarations officielles et affirmations, pas encore dans l’actualité'],
  eRule:['Official documents and two trusted creators, often before the news picks them up. No second source has confirmed these yet, so they never change the level.',
   'Officiële documenten en twee vertrouwde makers, vaak voor het nieuws ze oppikt. Nog geen tweede bron heeft dit bevestigd, dus het verandert het niveau nooit.',
-  'Documents officiels et deux créateurs de confiance, souvent avant que l’actualité ne les reprenne. Aucune deuxième source ne les a encore confirmés : ils ne changent jamais le niveau.'],
+  'Documents officiels et deux créateurs de confiance, souvent avant l’actualité. Aucune deuxième source ne les confirme encore : ils ne changent jamais le niveau.'],
  eNone:['Not available: the early list has not arrived. This says nothing about calm.',
   'Niet beschikbaar: de vroege lijst is niet binnengekomen. Dit zegt niets over rust.',
   'Indisponible : la liste précoce n’est pas arrivée. Cela ne veut pas dire que tout est calme.'],
@@ -64,10 +64,10 @@ function earlyCard(){
  const health=`<p class="muted" style="font-size:14px" role="status">${E.fail?t('eHealthBad',{d,f:E.fail,n:E.feeds}):t('eHealthOk',{d,n:E.feeds})}</p>`;
  if(!n)return `<div class="card" id="early">${head}${health}<p>${t('eEmpty')}</p></div>`;
  const pages=Math.ceil(n/EPP);EPG=Math.max(0,Math.min(EPG,pages-1));const a=EPG*EPP,b=Math.min(n,a+EPP);
- const list=EALL?E.items.slice(a,b):E.items.slice(0,3);
+ const list=EALL?E.items.slice(a,b):E.items.slice(0,2);  // two first: keeps the Sentinel page within 6 phone screens (2026-11-29)
  return `<div class="card" id="early">${head}${health}<div id="eList">${list.map(eRow).join('')}</div>
   ${EALL&&pages>1?`<div class="pager"><button class="btn" data-epg="-1" ${EPG?'':'disabled'}>${t('prev')}</button><span class="num" aria-live="polite">${t('range',{a:a+1,b,n})}</span><button class="btn" data-epg="1" ${EPG<pages-1?'':'disabled'}>${t('next')}</button></div>`:''}
-  ${n>3?`<div><button class="btn" id="eAll" aria-expanded="${EALL}" aria-controls="eList">${EALL?t('eHide'):t('eShow',{n})}</button></div>`:''}</div>`}
+  ${n>2?`<div><button class="btn" id="eAll" aria-expanded="${EALL}" aria-controls="eList">${EALL?t('eHide'):t('eShow',{n})}</button></div>`:''}</div>`}
 
 function earlyClick(b,d){
  if(b.id==='eAll'){EALL=!EALL;EPG=0;render();const x=document.getElementById('eAll');if(x)x.focus();return true}

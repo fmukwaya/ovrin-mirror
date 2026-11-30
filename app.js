@@ -12,13 +12,13 @@ const T={
  allSrc:['All {n} sources →','Alle {n} bronnen →','Les {n} sources →'],
  alsoT:['Also in the outlook','Ook in de vooruitblik','Aussi dans les perspectives'],
  y27note:['Themes: The Economist, “The World Ahead 2027”, as reported by <a href="{a}" target="_blank" rel="noopener">Editor &amp; Publisher</a> ({da}). Cover readings: <a href="{b}" target="_blank" rel="noopener">Hard Times Ahead</a> ({db}). The urgency colours are our estimate for a household in Belgium.','Thema’s: The Economist, “The World Ahead 2027”, zoals gemeld door <a href="{a}" target="_blank" rel="noopener">Editor &amp; Publisher</a> ({da}). Lezingen van de cover: <a href="{b}" target="_blank" rel="noopener">Hard Times Ahead</a> ({db}). De urgentiekleuren zijn onze inschatting voor een huishouden in België.','Thèmes : The Economist, « The World Ahead 2027 », tels que rapportés par <a href="{a}" target="_blank" rel="noopener">Editor &amp; Publisher</a> ({da}). Lectures de la couverture : <a href="{b}" target="_blank" rel="noopener">Hard Times Ahead</a> ({db}). Les couleurs d’urgence sont notre estimation pour un foyer en Belgique.'],
- srcT:['Sources we watch','Bronnen die we volgen','Sources suivies'],
+ srcT:['Sources we watch','Bronnen die we volgen','Sources suivies'], srcShow:['Show the sources','Toon de bronnen','Afficher les sources'],
  srcIntro:['{n} sources from two videos by Luke Mikic and Neil McCoy-Ward: the creators and the evidence they cite. Each is a signal. Open the source before you act on it.','{n} bronnen uit twee video’s van Luke Mikic en Neil McCoy-Ward: de makers en het bewijs dat ze aanhalen. Elke bron is een signaal. Open de bron voor je ernaar handelt.','{n} sources tirées de deux vidéos de Luke Mikic et Neil McCoy-Ward : les créateurs et les preuves qu’ils citent. Chacune est un signal. Ouvrez la source avant d’agir.'],
- srcThis:['This edition · {n}','Deze editie · {n}','Cette édition · {n}'], srcAll:['All · {n}','Alle · {n}','Toutes · {n}'],
+ srcThis:['Power cuts and outages · {n}','Stroompannes en storingen · {n}','Pannes et coupures · {n}'], srcAll:['All · {n}','Alle · {n}','Toutes · {n}'],
  srcUnc:['name not confirmed','naam niet bevestigd','nom non confirmé'],
  morning:['Good morning','Goedemorgen','Bonjour'], afternoon:['Good afternoon','Goedemiddag','Bon après-midi'], evening:['Good evening','Goedenavond','Bonsoir'],
  sub0:['Nothing needs you right now.','Niets vraagt nu je aandacht.','Rien ne demande votre attention.'],
- sub1:['{n} things to buy or do this week. Everything else is on track.','{n} dingen te kopen of te doen deze week. De rest loopt.','{n} choses à acheter ou à faire cette semaine. Le reste suit son cours.'],
+ sub1:['{n} things to buy or do this week.','{n} dingen te kopen of te doen deze week.','{n} choses à acheter ou à faire cette semaine.'],
  lvl:[['Calm','Watch','Warning','Critical'],['Rustig','Let op','Waarschuwing','Kritiek'],['Calme','Vigilance','Alerte','Critique']],
  lvlhint:[['Nothing to do.','Check your kit calmly.','Top up water, food, medicines and cash now.','Act now. Follow official instructions.'],
           ['Niets te doen.','Controleer rustig je pakket.','Vul nu water, eten, medicijnen en cash aan.','Handel nu. Volg de officiële instructies.'],
@@ -82,7 +82,7 @@ const T={
  listFar:['Outside Europe ({n})','Buiten Europa ({n})','Hors d’Europe ({n})'],
  listFarNote:['Events far from Belgium that Sentinel keeps an eye on.','Gebeurtenissen ver van België die Sentinel in het oog houdt.','Événements loin de la Belgique que Sentinel surveille.'],
  feedRefused:['The newest live data failed its signature check and was not accepted.','De nieuwste live data doorstond de handtekeningcontrole niet en is niet aanvaard.','Les dernières données en direct n’ont pas passé le contrôle de signature et n’ont pas été acceptées.'],
- otherCat:['Other','Overig','Autres'], doNow:['Do now','Doe nu','À faire maintenant'], ifLevel:['If the level becomes {lvl}','Als het niveau {lvl} wordt','Si le niveau passe à {lvl}'],
+ otherCat:['Other','Overig','Autres'], doNow:['Do now','Doe nu','À faire maintenant'], ifLevel:['If the level becomes {lvl}','Als het niveau {lvl} wordt','Si le niveau passe à {lvl}'], ifRise:['If the level rises: what to do','Als het niveau stijgt: wat te doen','Si le niveau monte : que faire'],
  openKit:['Open the kit →','Open het pakket →','Ouvrir le kit →'],
  water:['Water','Water','Eau'], food:['Food','Eten','Nourriture'], petfood:['Pet food','Dierenvoer','Nourriture pour animaux'], meds:['Medicines','Medicijnen','Médicaments'], power:['Power','Stroom','Énergie'],
  days:['{n} d','{n} d','{n} j'], target:['Target: 30 days. Counts what you ticked. Estimates.','Doel: 30 dagen. Telt wat je hebt afgevinkt. Schattingen.','Objectif : 30 jours. Compte ce que vous avez coché. Estimations.'],
@@ -136,18 +136,18 @@ const T={
  emergency:['Emergency: 112 · Info: be-alert.be · crisiscenter.be','Nood: 112 · Info: be-alert.be · crisiscentrum.be','Urgence : 112 · Info : be-alert.be · centredecrise.be'],
  perDay:['per day','per dag','par jour'], reset:['Clear all ticks','Alle vinkjes wissen','Effacer toutes les coches'], sure:['Tap again to clear','Tik nogmaals om te wissen','Touchez encore pour effacer'],
 };
-kitText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();
+kitText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();
 /* ---------- state (stored on this device only) ---------- */
 const DEF={lang:(LANGS.includes((navigator.language||'en').slice(0,2))?(navigator.language||'en').slice(0,2):'en'),name:'',page:'ovrin',ed:'ovrin',
- h:{adults:1,older:0,kids:0,babies:0,flags:{preg:false,rx:true,fridge:false,device:false,mob:false},
-    animals:[{sp:'dog',kg:25,stage:'adult',neut:false},{sp:'dog',kg:25,stage:'young',neut:false}],
+ h:{adults:1,older:0,kids:0,babies:0,flags:{preg:false,rx:false,fridge:false,device:false,mob:false},
+    animals:[],
     heat:'gas',cooker:'electric',outdoor:'balcony',storage:'none',nuc:'unknown',car:false},
- ticks:{},tt:{},ht:0,me:'',px:null,share:{house:'',circle:'',st:'ok',stT:0,rally:''},peers:{house:{},circle:{}}};
+ ticks:{},tt:{},ht:0,me:'',px:null,country:'',de:true,q3:0,share:{house:'',circle:'',st:'ok',stT:0,rally:''},peers:{house:{},circle:{}}};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('ovrin-sentinel-v1')||'null'); if(s&&s.h){S=Object.assign(S,s); S.h=Object.assign(JSON.parse(JSON.stringify(DEF.h)),s.h);}}catch(e){}
 S.share=Object.assign({house:'',circle:'',st:'ok',stT:0,rally:''},S.share||{});S.peers={house:(S.peers&&S.peers.house)||{},circle:(S.peers&&S.peers.circle)||{}};
 S.tt=S.tt||{};for(const k in S.ticks)if(!S.tt[k])S.tt[k]=1;
-if(S.ed!=='y27')S.ed='ovrin';
+S.ed='ovrin';S.country=okCountry(S.country);if(typeof S.de!=='boolean')S.de=true;if(S.ht&&!S.q3)S.q3=1;
 const save=()=>{try{localStorage.setItem('ovrin-sentinel-v1',JSON.stringify(S))}catch(e){}syncSoon()};
 const li=()=>LANGS.indexOf(S.lang);
 const t=(k,v)=>{let s=T[k][li()]; if(v) for(const x in v) s=s.split('{'+x+'}').join(v[x]); return s};
@@ -244,7 +244,9 @@ kitSetup();
 const WTITLE={1:['Free steps, CO alarm, water, radio','Gratis stappen, CO-melder, water, radio','Gestes gratuits, détecteur CO, eau, radio'],2:['Light and a first week of food','Licht en een eerste week eten','Lumière et première semaine de nourriture'],3:['Cooking, toilet, power','Koken, toilet, stroom','Cuisson, toilettes, énergie'],4:['First aid, map, grab-bag','EHBO, kaart, vluchttas','Premiers secours, carte, sac d’évacuation'],5:['Staying warm','Warm blijven','Rester au chaud'],6:['Water for longer','Langer water','De l’eau plus longtemps'],7:['Second week of food','Tweede week eten','Deuxième semaine de nourriture'],8:['Solar power','Zonne-energie','Énergie solaire'],9:['Rain, fire safety, hygiene','Regen, brandveiligheid, hygiëne','Pluie, sécurité incendie, hygiène'],10:['Backpack and refills','Rugzak en aanvullingen','Sac à dos et recharges'],11:['Third week of food','Derde week eten','Troisième semaine de nourriture'],12:['Food to 30 days','Eten tot 30 dagen','Nourriture jusqu’à 30 jours'],13:['Morale and last top-ups','Moreel en laatste aanvullingen','Moral et derniers compléments']};
 const TIER={1:7,5:14,9:21,12:30};
 const START=new Date(2026,10,7);
-const curWeek=()=>Math.min(13,Math.max(1,Math.floor((Date.now()-START)/6048e5)+1));
+/* Each household's plan starts on its own first visit; a household that already used the app keeps the original start. */
+if(!S.start){S.start=(S.ht||Object.keys(S.ticks).length)?+START:Date.now();try{localStorage.setItem('ovrin-sentinel-v1',JSON.stringify(S))}catch(e){}}
+const curWeek=()=>Math.min(13,Math.max(1,Math.floor((Date.now()-S.start)/6048e5)+1));
 const wItems=w=>ITEMS.filter(i=>i.w===w&&(!i.if||i.if()));
 const allItems=()=>ITEMS.filter(i=>!i.if||i.if());
 const wLeft=w=>wItems(w).filter(i=>!S.ticks[i.id]);
@@ -431,8 +433,8 @@ function circleCard(){if(!S.share.circle)return'';const help=Object.values(S.pee
 /* ---------- rendering ---------- */
 const $=id=>document.getElementById(id);
 function header(){return `<header class="top"><div class="brand"><span class="cubes" aria-hidden="true">${'<i></i>'.repeat(9)}</span><span>Ovrin</span></div>
- <div class="seg" role="group" aria-label="Language">${LANGS.map(l=>`<button id="lang-${l}" aria-pressed="${S.lang===l}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div></header>
- <div class="seg ed" role="group" aria-label="${t('edition')}">${[['ovrin','edO'],['y27','edY']].map(([k,l])=>`<button id="ed-${k}" aria-pressed="${S.ed===k}" data-ed="${k}">${t(l)}</button>`).join('')}</div>${levelNotice()}`}
+ <div class="row" style="gap:6px;flex-wrap:nowrap"><div class="seg" role="group" aria-label="Language">${LANGS.map(l=>`<button id="lang-${l}" aria-pressed="${S.lang===l}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
+ <button class="gear" id="gear" data-go="home" aria-label="${t('settings')}" ${S.page==='home'?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div></header>${levelNotice()}`}
 function chips(){const h=H(),c=[];
  if(h.adults)c.push(t('chipA',{n:h.adults})); if(h.older)c.push(t('chipO',{n:h.older})); if(h.kids)c.push(t('chipK',{n:h.kids})); if(h.babies)c.push(t('chipB',{n:h.babies}));
  for(const a of h.animals)c.push(`${t(a.sp)} ${a.kg} kg`);
@@ -455,21 +457,22 @@ const DOMS={
  social:{i:["Patterns on social media, such as panic buying. Unconfirmed; useful only as an early hint.", "Patronen op sociale media, zoals hamsteren. Onbevestigd; alleen nuttig als vroege hint.", "Tendances sur les réseaux sociaux, comme les achats de panique. Non confirmées ; utiles seulement comme indice précoce."],n:['Media patterns','Mediapatronen','Tendances médias'],a:['Unconfirmed pattern: check official sites first; no panic buying.','Onbevestigd patroon: controleer eerst officiële sites; niet hamsteren.','Tendance non confirmée : vérifiez d’abord les sites officiels ; pas d’achats de panique.']},
 };
 function reportCard(w){const c=cur(),lv=c.level,by={};
- for(const s of c.sigs){const k=s.dom||'other',b=by[k]||(by[k]={lv:0,n:0,top:null}),l=shownLv(s);b.n++;if(!b.top||l>b.lv){b.lv=Math.max(b.lv,l);b.top=s}}
+ for(const s of c.sigs){const k=s.dom||'other',b=by[k]||(by[k]={lv:0,n:0,top:null}),l=shownLv(s);b.n++;if(!b.top||l>b.lv||(l===b.lv&&isOld(b.top,Date.now())&&!isOld(s,Date.now()))){b.lv=Math.max(b.lv,l);b.top=s}}
  const doms=Object.keys(by).sort((a,b)=>by[b].lv-by[a].lv||by[b].n-by[a].n),total=c.count||c.sigs.length;
+ const mv=doms.filter(k=>by[k].lv>0||!isOld(by[k].top,Date.now()));  // a calm area that only has old figures is not 'moving' (review 2026-11-28)
  const acts=[...(stale()?[t('staleDo')]:[]),...(lv>0?tr(DO[lv]):[])];
  for(const k of doms)if(by[k].lv>=2&&DOMS[k]){const a=tr(DOMS[k].a);if(!acts.includes(a))acts.push(a)}
  const wk=weakest(),left=wLeft(w);
  return `<div class="card"><span class="lbl" style="color:var(--ovrin)">${t('report')}</span>
   <h2>${stale()?t('lastKnown')+': ':''}${tr(T.lvl)[lv]}. ${tr(T.lvlhint)[lv]}</h2>
   <p class="muted" style="font-size:14px">${doms.length?t('repMeta',{n:total,k:doms.length}):t('calmAll')}</p>${liveNote()}
-  ${doms.length?`<span class="lbl" style="margin-top:6px">${t('moving')}</span><div>${doms.map(k=>`<div class="sig"><span class="dot" style="background:${SEVC[by[k].lv]}"></span><div class="stack" style="gap:2px"><span><strong>${esc(DOMS[k]?tr(DOMS[k].n):k)}</strong> <span class="pill">${tr(T.lvl)[by[k].lv]}${by[k].n>1?' · '+by[k].n:''}</span></span><span class="muted" style="font-size:14px;overflow-wrap:anywhere">${esc(plainTitle(by[k].top,sigT,d=>fmtWhen(d)))}</span></div></div>`).join('')}</div>`:''}
+  ${mv.length?`<span class="lbl" style="margin-top:6px">${t('moving')}</span><div>${mv.map(k=>`<div class="sig"><span class="dot" style="background:${SEVC[by[k].lv]}"></span><div class="stack" style="gap:2px"><span><strong>${esc(DOMS[k]?tr(DOMS[k].n):k)}</strong> <span class="pill">${tr(T.lvl)[by[k].lv]}${by[k].n>1?' · '+by[k].n:''}</span></span><span class="muted" style="font-size:14px;overflow-wrap:anywhere">${esc(plainTitle(by[k].top,sigT,d=>fmtWhen(d)))}</span></div></div>`).join('')}</div>`:''}
   <span class="lbl" style="margin-top:6px">${t('doNow')}</span>
   <div class="do"><ul>${acts.map(a=>`<li>${a}</li>`).join('')}<li>${kitKnown()?t('kitLine',{d:wk.d,x:t(wk.k).toLowerCase()}):`${t('kitAsk')} <button class="linkbtn" data-go="home">${t('kitAskBtn')}</button>`}${kitKnown()&&left.length?' '+t('thisWeek')+': '+t('left',{n:left.length,e:wCost(w)})+'.':''}</li></ul></div>
   <div class="row" style="gap:18px"><button class="linkbtn" data-week="${w}">${t('openWeek')}</button><button class="linkbtn" data-go="sentinel">${t('allSignals')}</button></div></div>`}
 /* ---------- the 2027 edition and the source list (data: editions.js) ---------- */
 const ED=window.OVRIN_ED||{themes:[],sources:[],types:{}};
-let STH='',SRCALL=false,SRCPG=0;const SPP=6;
+let SRCALL=false,SRCPG=0,SRCOPEN=false;const SPP=6;
 const UC=['#1FA463','var(--ignite)','var(--flare)'],US=['2.4s','1.2s','.6s'];
 const edTag=e=>t(e==='o'?'edO':e==='y'?'edY':'edB');
 /* x[7] = {p: when the source published it, ex: 1 link opened and matches, 2 link found but not openable}. p with a
@@ -481,37 +484,18 @@ const srcRow=x=>`<div class="src">${/^https:\/\//.test(x[5]||'')?`<a href="${esc
 const srcFor=()=>ED.sources.filter(x=>x[3]==='b'||x[3]===(S.ed==='y27'?'y':'o'));
 function sourcesCard(){const mine=srcFor(),list=SRCALL?ED.sources:mine,n=list.length,pages=Math.ceil(n/SPP);SRCPG=Math.max(0,Math.min(SRCPG,pages-1));const a=SRCPG*SPP,b=Math.min(n,a+SPP);
  return `<div class="card" id="srcCard"><span class="lbl">${t('srcT')}</span><p class="muted" style="font-size:14px">${t('srcIntro',{n:ED.sources.length})}</p>
-  <div class="cats"><button class="cat" id="srcMine" data-srcall="0" aria-pressed="${!SRCALL}">${t('srcThis',{n:mine.length})}</button><button class="cat" id="srcEvery" data-srcall="1" aria-pressed="${SRCALL}">${t('srcAll',{n:ED.sources.length})}</button></div>
+  <details class="more"${SRCOPEN?' open':''}><summary>${t('srcShow')}</summary><div class="cats"><button class="cat" id="srcMine" data-srcall="0" aria-pressed="${!SRCALL}">${t('srcThis',{n:mine.length})}</button><button class="cat" id="srcEvery" data-srcall="1" aria-pressed="${SRCALL}">${t('srcAll',{n:ED.sources.length})}</button></div>
   <div>${list.slice(a,b).map(srcRow).join('')}</div>
-  <div class="pager"><button class="btn" id="srcPrev" data-srcpg="-1" ${SRCPG?'':'disabled'}>${t('prev')}</button><span class="num" style="font-size:14px" aria-live="polite">${t('range',{a:a+1,b,n})}</span><button class="btn" id="srcNext" data-srcpg="1" ${SRCPG<pages-1?'':'disabled'}>${t('next')}</button></div></div>`}
-function themesCard(){const th=ED.themes;if(!th.length)return'';if(!th.some(x=>x.k===STH))STH=th[0].k;const c=th.find(x=>x.k===STH),ss=c.s.map(i=>ED.sources.find(x=>x[0]===i)).filter(Boolean);
- return `<div class="card"><span class="lbl">${t('themes')}</span>
-  <div class="cats grid" role="tablist" aria-label="${t('themes')}">${th.map(x=>`<button role="tab" class="cat" id="th-${x.k}" data-th="${x.k}" aria-selected="${x.k===STH}" aria-controls="thp" tabindex="${x.k===STH?0:-1}"><span class="dot" style="background:${UC[x.u]};border-radius:50%"></span>${esc(tr(x.n))}</button>`).join('')}</div>
-  <div id="thp" role="tabpanel" aria-labelledby="th-${c.k}" class="stack" style="gap:12px">
-   <div class="sec"><span class="lbl">${t('says')}</span><p>${esc(tr(c.says))}</p></div>
-   <div class="sec"><span class="lbl">${t('hints')}</span><p>${esc(tr(c.hint))}</p></div>
-   <div class="sec"><div class="todo" style="--tc:${UC[c.u]};--bs:${US[c.u]}"><span class="blink" aria-hidden="true"></span><div class="stack do" style="gap:2px"><span class="tl">${t('doNowT')} · ${tr(T.urg)[c.u]}</span><ul>${tr(c.act).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div></div>
-    <p class="legend">${tr(T.legend).map((x,i)=>`<span><i style="background:${UC[i]}"></i>${esc(x)}</span>`).join('')}</p></div>
-   <div class="sec"><span class="lbl">${t('thSrc')}</span>${ss.length?`<div>${ss.slice(0,3).map(srcRow).join('')}</div>`:`<p class="note">${t('thNoSrc')}</p>`}
-    <div><button class="btn" data-go="sentinel" style="min-height:44px">${t('allSrc',{n:srcFor().length})}</button></div></div>
-  </div></div>`}
-function page2027(){const w=curWeek(),left=wLeft(w),lv=cur().level;
- return header()+`
- <div class="stack"><h1>2027.</h1><p class="muted">${t('y27sub')}</p></div>
- ${themesCard()}
- <div class="card"><span class="lbl">${t('alsoT')}</span><p>${esc(tr(ED.other))}</p><p>${esc(tr(ED.leftOut))}</p><p class="note">${t('y27note',{a:esc(ED.srcSays),b:esc(ED.srcHint),da:esc(fmtWhen(ED.srcSaysAt,true)),db:esc(fmtWhen(ED.srcHintAt,true))})}</p></div>
- <div class="tiles">
-  <button class="tile sev${lv}" data-go="sentinel"><span class="k">${t('sentLevel')}</span><span class="v">${tr(T.lvl)[lv]}</span></button>
-  <button class="tile ${left.length?'t-flare':'t-mint'}" data-week="${w}"><span class="k">${t('week')} ${String(w).padStart(2,'0')}</span><span class="v">${left.length?t('left',{n:left.length,e:wCost(w)}):t('weekDone')}</span></button>
- </div>`}
+  <div class="pager"><button class="btn" id="srcPrev" data-srcpg="-1" ${SRCPG?'':'disabled'}>${t('prev')}</button><span class="num" style="font-size:14px" aria-live="polite">${t('range',{a:a+1,b,n})}</span><button class="btn" id="srcNext" data-srcpg="1" ${SRCPG<pages-1?'':'disabled'}>${t('next')}</button></div></details></div>`}
 function pageMap(){return header()+mapStay(cur().level)+(window.OvrinEscape?window.OvrinEscape.html(S.lang):'')}
-function pageOvrin(){if(S.ed==='y27')return page2027();const hr=new Date().getHours(),g=hr<12?'morning':hr<18?'afternoon':'evening',w=curWeek(),left=wLeft(w),wk=weakest(),
+function pageOvrin(){const hr=new Date().getHours(),g=hr<12?'morning':hr<18?'afternoon':'evening',w=curWeek(),left=wLeft(w),wk=weakest(),
   all=allItems(),dn=all.filter(i=>S.ticks[i.id]).length,lv=cur().level;
  const d=new Date().toLocaleDateString(S.lang,{weekday:'short',day:'numeric',month:'short'});
  return header()+`
- <div class="stack"><span class="lbl">${esc(d)}</span><h1>${t(g)}${S.name?', '+esc(S.name):''}.</h1>
- <p class="muted">${left.length?t('sub1',{n:left.length}):t('sub0')}</p></div>
+ <div class="stack"><span class="lbl">${esc(cTitle())} · ${esc(d)}</span><h1>${t(g)}${S.name?', '+esc(S.name):''}.</h1>
+ <p class="muted">${left.length?t('sub1',{n:left.length}):t('sub0')}</p>${readBtn()}</div>
  ${howCard()}
+ ${q3Due()?q3Card('today'):''}
  ${reportCard(w)}
  ${circleCard()}
  <div class="tiles">
@@ -572,6 +556,7 @@ function dayBar(){const ds=dayList().filter(d=>!LIVE||d.d!==LIVE.updated.slice(0
 function pageSentinel(){const V=view(),lv=V.level,past=!!V.day;
  const doCard=(l,title)=>`<div class="card do"><span class="lbl" style="color:${l===lv?'var(--text)':'var(--text3)'}">${title}</span><ul>${tr(DO[l]).map(x=>`<li>${x}</li>`).join('')}</ul>${l===lv?`<button class="linkbtn" data-go="kit">${t('openKit')}</button>`:''}</div>`;
  return header()+`
+ <button class="linkbtn kback" data-go="ovrin" id="toToday">${t('toToday')}</button>
  <div class="stack"><span class="lbl">${t('sentinel')}</span>
   <div class="tile sev${lv}" style="min-height:0"><span class="k">${past?t('dayOf',{d:fmtWhen(V.day.d)}):t('sentLevel')+(stale()?' · '+t('lastKnown').toLowerCase():'')}</span><span class="v" style="font-size:28px;letter-spacing:-.02em">${tr(T.lvl)[lv]}</span><span>${tr(T.lvlhint)[lv]}</span></div>
   ${liveNote()}${dayBar()}</div>
@@ -581,9 +566,13 @@ function pageSentinel(){const V=view(),lv=V.level,past=!!V.day;
  ${past?'':watchCard()}
  ${past?'':highlightsCard()}
  ${past?'':earlyCard()}
- ${past?'':realCard()}
  ${sourcesCard()}
- ${past?'':[2,3].filter(l=>l>lv).map(l=>doCard(l,t('ifLevel',{lvl:tr(T.lvl)[l]}))).join('')}`}
+ ${past?'':riseCard(lv)}`}
+/* What to do if the level rises, folded so the Sentinel page stays within 6 phone screens (Reader first). */
+let RISEOPEN=false;
+function riseCard(lv){const ls=[2,3].filter(l=>l>lv);if(!ls.length)return '';
+ return `<details class="card more" id="rise"${RISEOPEN?' open':''}><summary>${t('ifRise')}</summary>${ls.map(l=>`<div class="do" style="margin-top:8px"><span class="lbl">${t('ifLevel',{lvl:tr(T.lvl)[l]})}</span><ul>${tr(DO[l]).map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</details>`}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='rise')RISEOPEN=e.target.open},true);
 
 function weekTile(w){const its=wItems(w),left=wLeft(w),cw=curWeek(),done=!left.length,cls=done?'done':w===cw?'now':w<cw?'late':'';
  const meta=done?t('done'):w===cw?t('now'):w<cw?t('catchup'):(wCost(w)?'€'+wCost(w):t('free'));
@@ -600,28 +589,23 @@ function stepper(k){return `<div class="field"><span id="l-${k}">${t(k)}</span><
 function sel(k,opts){return `<div class="field"><label for="s-${k}">${t(k)}</label><select id="s-${k}" data-sel="${k}">${opts.map(o=>`<option value="${o}" ${H()[k]===o?'selected':''}>${t(o)}</option>`).join('')}</select></div>`}
 function pageHome(){const h=H();
  return header()+`
- <div class="stack"><span class="lbl">${t('home')}</span><h2>${t('forHouse')}</h2>${chips()}</div>
- <div class="card"><div class="field"><label for="f-name">${t('name')}</label><input type="text" id="f-name" value="${esc(S.name)}" maxlength="30" autocomplete="given-name"></div><p class="muted" style="font-size:14px">${t('whyName')}</p></div>
- <div class="card"><span class="lbl">${t('people')}</span><p class="muted" style="font-size:14px">${t('whyPeople')}</p>${['adults','older','kids','babies'].map(stepper).join('')}</div>
- <div class="card"><span class="lbl">${t('needs')}</span><p class="muted" style="font-size:14px">${t('whyNeeds')}</p>${['preg','rx','fridge','device','mob'].map(k=>`<div class="field"><label for="c-${k}">${t(k)}</label><input type="checkbox" id="c-${k}" data-flag="${k}" ${h.flags[k]?'checked':''}></div>`).join('')}</div>
- <div class="card"><span class="lbl">${t('animals')}</span><p class="muted" style="font-size:14px">${t('whyAnimals')}</p>
-  ${h.animals.map((a,i)=>`<div class="animal"><select id="a-sp-${i}" data-a="${i}" data-k="sp" aria-label="${t('animals')}">${['dog','cat'].map(o=>`<option value="${o}" ${a.sp===o?'selected':''}>${t(o)}</option>`).join('')}</select>
-   <input type="number" id="a-kg-${i}" data-a="${i}" data-k="kg" min="1" max="90" value="${a.kg}" aria-label="kg"><span class="num">kg</span>
-   <select id="a-st-${i}" data-a="${i}" data-k="stage" aria-label="${t('adult')}">${['adult','young','senior'].map(o=>`<option value="${o}" ${a.stage===o?'selected':''}>${t(o)}</option>`).join('')}</select>
-   <label class="row" style="gap:6px"><input type="checkbox" id="a-nt-${i}" data-a="${i}" data-k="neut" ${a.neut?'checked':''}>${t('neut')}</label>
-   <button class="linkbtn" data-rm="${i}">${t('remove')}</button></div>`).join('')}
-  <div class="field"><button class="btn" id="addAnimal">${t('add')}</button></div></div>
- <div class="card"><span class="lbl">${t('house')}</span><p class="muted" style="font-size:14px">${t('whyHouse')}</p>${sel('heat',['gas','electric','heatpump','wood','district'])}${sel('cooker',['gas','electric'])}${sel('outdoor',['none','balcony','garden'])}${sel('storage',['none','cupboard','cellar'])}${sel('nuc',['unknown','yes','no'])}
-  <div class="field"><label for="c-car">${t('car')}</label><input type="checkbox" id="c-car" ${h.car?'checked':''}></div></div>
- <div class="card"><span class="lbl">${t('privacy')}</span><div class="lock">${[1,2,3,4].map(n=>{const on=n===1||(n===2&&S.share.house)||(n===3&&S.share.circle);return `<span class="lbl" style="color:${on?'var(--text)':'var(--text3)'}"><span class="dot" style="background:${on?'var(--mint)':'var(--slate)'}"></span> ${t('p'+n)}${n===2||n===3?' · '+t(on?'layerOn':'layerOff'):''}</span><span class="${on?'':'muted'}">${t('p'+n+'d')}</span>`}).join('')}</div></div>
- ${shareCard('house')}${shareCard('circle')}`}
+ <div class="stack"><span class="lbl">${t('settings')}</span><h2>${t('forHouse')}</h2>${chips()}</div>
+ ${q3Card('home')}
+ <details class="card more" id="more-house"><summary>${t('moreT')}</summary><p class="muted" style="font-size:14px">${t('whyHouse')}</p>${sel('heat',['gas','electric','heatpump','wood','district'])}${sel('cooker',['gas','electric'])}${sel('outdoor',['none','balcony','garden'])}${sel('storage',['none','cupboard','cellar'])}${sel('nuc',['unknown','yes','no'])}
+  <div class="field"><label for="c-car">${t('car')}</label><input type="checkbox" id="c-car" ${h.car?'checked':''}></div></details>
+ <details class="card more" id="more-needs"><summary>${t('needsT')}</summary><p class="muted" style="font-size:14px">${t('whyNeeds')}</p>${['preg','rx','fridge','device','mob'].map(k=>`<div class="field"><label for="c-${k}">${t(k)}</label><input type="checkbox" id="c-${k}" data-flag="${k}" ${h.flags[k]?'checked':''}></div>`).join('')}</details>
+ <details class="card more" id="more-name"><summary>${t('nameT')}</summary><div class="field"><label for="f-name">${t('name')}</label><input type="text" id="f-name" value="${esc(S.name)}" maxlength="30" autocomplete="given-name"></div><p class="muted" style="font-size:14px">${t('whyName')}</p></details>
+ ${deCard()}
+ ${soundCard()}
+ ${shareCard('house')}${shareCard('circle')}
+ <details class="card more" id="more-privacy"><summary>${t('privacy')}</summary><div class="lock">${[1,2,3,4].map(n=>{const on=n===1||(n===2&&S.share.house)||(n===3&&S.share.circle);return `<span class="lbl" style="color:${on?'var(--text)':'var(--text3)'}"><span class="dot" style="background:${on?'var(--mint)':'var(--slate)'}"></span> ${t('p'+n)}${n===2||n===3?' · '+t(on?'layerOn':'layerOff'):''}</span><span class="${on?'':'muted'}">${t('p'+n+'d')}</span>`}).join('')}</div></details>`}
 
 let sheetW=0;
 function sheet(w){sheetW=w;const its=wItems(w);
  $('sheetHost').innerHTML=`<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
   <div class="row between"><div class="stack" style="gap:4px"><span class="lbl">${t('week')} ${String(w).padStart(2,'0')} · ${wCost(w)?'€'+wCost(w):t('free')}</span><h2 id="sh-t">${tr(WTITLE[w])}</h2></div><button class="btn" id="sh-close">${t('close')}</button></div>
   ${chips()}
-  <div>${its.map(i=>{const tk=S.ticks[i.id],c=cost(i);return `<div class="item ${tk?'ticked':''}"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><span class="nm">${tr(i.n)}</span><span class="price">${c?'€'+c:t('free')}</span></div>
+  <div>${its.map(i=>{const tk=S.ticks[i.id],c=cost(i);return `<div class="item ${tk?'ticked':''}"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><span class="nm">${tr(i.n)}</span><span class="price">${c?'€'+c:t('free')}</span></div>${deName(i)}
    ${i.q?`<span class="num" style="color:var(--text)">${i.q()}</span>`:''}<span class="why">${tr(i.y)}</span>
    <div class="row"><button class="btn ${tk==='b'?'on':''}" data-tick="${i.id}" data-v="b" data-w="${w}" aria-pressed="${tk==='b'}">${c?t('bought'):t('doneBtn')}</button>${c?`<button class="btn ${tk==='h'?'on':''}" data-tick="${i.id}" data-v="h" data-w="${w}" aria-pressed="${tk==='h'}">${t('have')}</button>`:''}</div></div>`}).join('')}</div>
  </div></div>`;
@@ -630,7 +614,7 @@ function closeSheet(){$('sheetHost').innerHTML='';render();const b=document.quer
 
 function printHtml(){const h=H();let s=`<div class="printonly"><div class="ph"><h2>Ovrin Sentinel · ${t('kit')}</h2><p>${t('summary')}: ${[h.adults&&t('chipA',{n:h.adults}),h.older&&t('chipO',{n:h.older}),h.kids&&t('chipK',{n:h.kids}),h.babies&&t('chipB',{n:h.babies}),...h.animals.map(a=>`${t(a.sp)} ${a.kg} kg`)].filter(Boolean).join(' · ')}</p>
  <p>${t('water')}: ${r1(waterPeople()+waterPets())} L ${t('perDay')}${hasPets()?` · ${t('petfood')}: ${r1(petKg())} kg ${t('perDay')}`:''}</p><p>${t('emergency')}</p></div><div class="pw">`;
- for(let w=1;w<=13;w++){const its=wItems(w);s+=`<div class="pt ${wLeft(w).length?'':'done'}"><strong>${t('week')} ${String(w).padStart(2,'0')} · ${tr(WTITLE[w])}</strong><ul>${its.map(i=>`<li class="${S.ticks[i.id]?'x':''}">${tr(i.n)}${i.q?' · '+i.q():''}${cost(i)?' · €'+cost(i):''}</li>`).join('')}</ul></div>`}
+ for(let w=1;w<=13;w++){const its=wItems(w);s+=`<div class="pt ${wLeft(w).length?'':'done'}"><strong>${t('week')} ${String(w).padStart(2,'0')} · ${tr(WTITLE[w])}</strong><ul>${its.map(i=>`<li class="${S.ticks[i.id]?'x':''}">${tr(i.n)}${dePrint(i)}${i.q?' · '+i.q():''}${cost(i)?' · €'+cost(i):''}</li>`).join('')}</ul></div>`}
  return s+`</div>${kitPrintPlan()}<p style="margin-top:6mm;font-size:9pt">${t('printed',{d:new Date().toLocaleDateString(S.lang)})} ${t('est')}</p></div>`}
 
 const PCSS='body{font-family:Geist,system-ui,-apple-system,Segoe UI,sans-serif;background:#fff;color:#111114;font-size:11pt;margin:12mm}h2{margin:0 0 2mm}p{margin:1mm 0}.pw{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.pt{border:1px solid #111114;border-top:6mm solid #F0414F;border-radius:3mm;padding:4mm;break-inside:avoid}.pt.done{border-top-color:#8FE8CF}.pt ul{list-style:none;margin:2mm 0 0;padding:0}.pt li{margin:1.5mm 0;font-size:9.5pt;line-height:1.3}.pt li::before{content:"\\25A1  "}.pt li.x::before{content:"\\25A0  "}.ph{margin-bottom:6mm}button{font:inherit;padding:3mm 6mm;margin-bottom:6mm;border:1px solid #111114;border-radius:2mm;background:#fff}@page{size:A4;margin:0}@media print{button{display:none}}';
@@ -638,14 +622,15 @@ function printDoc(){return '<!doctype html><html lang="'+S.lang+'"><head><meta c
 let DL=null,printMsg='';
 function doPrint(){if(!DL){try{window.print()}catch(x){}return}
  DL.save({filename:'ovrin-sentinel-kit.html',data:printDoc()}).then(()=>{printMsg=t('saved');render(true)}).catch(e=>{if(e&&e.code==='declined')return;printMsg=t('printFail');render(true)})}
-const PAGES={ovrin:pageOvrin,sentinel:pageSentinel,kit:kitPage,home:pageHome,map:pageMap};
-const tabName=p=>p==='ovrin'?(S.ed==='y27'?t('edY'):t('ovrin')):p==='home'?t('tabHome'):t(p);
+const PAGES={ovrin:pageOvrin,sentinel:pageSentinel,kit:kitPage,check:pageCheck,home:pageHome,map:pageMap};
+const TABS=['ovrin','kit','check','map'],tabOf=p=>p==='sentinel'?'ovrin':p;
+const tabName=p=>t({ovrin:'tabToday',kit:'tabReady',check:'tabCheck',map:'map'}[p]);
 function render(keepFocus){
  const f=keepFocus&&document.activeElement&&document.activeElement.id;
  document.documentElement.lang=S.lang;
  document.body.classList.remove('kflow');
  $('app').innerHTML=PAGES[S.page]()+printHtml();
- $('tabs').innerHTML=['ovrin','sentinel','kit','home','map'].map(p=>`<button class="tab" id="tab-${p}" data-go="${p}" ${S.page===p?'aria-current="page"':''} style="--sig:${p==='ovrin'?'var(--ovrin)':p==='map'?'var(--sky)':'var(--flare)'}"><span class="dot"></span>${tabName(p)}</button>`).join('');
+ $('tabs').innerHTML=TABS.map(p=>`<button class="tab" id="tab-${p}" data-go="${p}" ${tabOf(S.page)===p?'aria-current="page"':''} style="--sig:${p==='ovrin'?'var(--ovrin)':p==='map'?'var(--sky)':'var(--flare)'}"><span class="dot"></span>${tabName(p)}</button>`).join('');
  if(S.page==='map'&&window.OvrinEscape)window.OvrinEscape.attach(S.lang);
  if(f&&$(f))$(f).focus();
  save()}
@@ -661,12 +646,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(pwaClick(b))return;
  if(sharefileClick(b,d))return;
  if(guideClick(b))return;
+ if(fourClick(b,d))return;
  if(d.lang){S.lang=d.lang;render();if($('lang-'+d.lang))$('lang-'+d.lang).focus();return}
- if(d.ed){S.ed=d.ed;SRCPG=0;SRCALL=false;render();if($('ed-'+d.ed))$('ed-'+d.ed).focus();return}
  if(d.go){go(d.go);return}
- if(d.th){STH=d.th;render();if($('th-'+d.th))$('th-'+d.th).focus();return}
- if(d.srcall){SRCALL=d.srcall==='1';SRCPG=0;render();const nb=$(SRCALL?'srcEvery':'srcMine');if(nb)nb.focus();return}
- if(d.srcpg){SRCPG+=+d.srcpg;render();const nb=$(d.srcpg==='1'?'srcNext':'srcPrev'),ob=$(d.srcpg==='1'?'srcPrev':'srcNext');if(nb&&!nb.disabled)nb.focus();else if(ob)ob.focus();return}
+ if(d.srcall){SRCOPEN=true;SRCALL=d.srcall==='1';SRCPG=0;render();const nb=$(SRCALL?'srcEvery':'srcMine');if(nb)nb.focus();return}
+ if(d.srcpg){SRCOPEN=true;SRCPG+=+d.srcpg;render();const nb=$(d.srcpg==='1'?'srcNext':'srcPrev'),ob=$(d.srcpg==='1'?'srcPrev':'srcNext');if(nb&&!nb.disabled)nb.focus();else if(ob)ob.focus();return}
  if(d.cat){SCAT=d.cat;SPG=0;SALL=false;render();if($('cat-'+d.cat))$('cat-'+d.cat).focus();return}
  if(b.id==='sAll'){SALL=!SALL;SPG=0;render();if($('sAll'))$('sAll').focus();return}
  if(d.spg){SPG+=+d.spg;render();const nb=$(d.spg==='1'?'sNext':'sPrev'),ob=$(d.spg==='1'?'sPrev':'sNext');if(nb&&!nb.disabled)nb.focus();else if(ob)ob.focus();return}
@@ -692,11 +676,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
  if(kitChange(el,d))return;
  if(sharefileChange(el,d))return;
+ if(fourChange(el))return;
  if(el.id==='sDay'){SDAY=el.value;SPG=0;SALL=false;render();if($('sDay'))$('sDay').focus();return}
  if(el.id==='sSort'){SSORT=el.value;SPG=0;render();if($('sSort'))$('sSort').focus();return}
  if(el.id==='f-name'){S.name=el.value.trim();save();return}
  if(d.flag){H().flags[d.flag]=el.checked;S.ht=Date.now();render(true);return}
  if(el.id==='c-car'){H().car=el.checked;S.ht=Date.now();save();return}
+ if(el.id==='c-sound'){S.sound=el.checked;save();if(el.checked)alarm();return}
  if(el.id==='f-rally'){S.share.rally=el.value.trim().slice(0,50);S.share.stT=Date.now();save();return}
  if(d.sel){H()[d.sel]=el.value;S.ht=Date.now();render(true);return}
  if(d.a!==undefined){const a=H().animals[+d.a];if(!a)return;

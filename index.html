@@ -13,8 +13,8 @@
 @font-face{font-family:'Geist';src:url('fonts/Geist-Variable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:'Geist Mono';src:url('fonts/GeistMono-Variable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 /* Layout: Ovrin command page first (greeting, four signal tiles, brief), then one page per job
-   (Sentinel, Kit, Household, Map) behind a pill tab bar. Two editions share those pages: Blackout and 2027
-   (switch under the header; data in editions.js, map in escape.js). Signalwright: Void ground, one loud tile at a time. */
+   (Today, Ready, Check, Map) behind a pill tab bar, Settings behind the gear in the header (four.js; the source list
+   in editions.js, map in escape.js). Signalwright: Void ground, one loud tile at a time. */
 :root{
   color-scheme:dark;
   --ground:#0B0B0F; --surface:#131318; --raised:#1C1C23; --slate:#26262E; --line:#2E2E38;
@@ -68,8 +68,9 @@ p{margin:0}
 @keyframes asm{from{transform:translate(-6px,-6px) scale(.3)}to{transform:none}}
 .seg{display:flex;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .seg button{border:0;background:transparent;min-width:44px;min-height:44px;padding:6px 11px;border-radius:999px;font:500 14px var(--sans);color:var(--text2)}
-.seg.ed{align-self:flex-start}.seg.ed button{min-height:44px;padding:6px 18px;font-weight:600}
-.seg.ed button[aria-pressed="true"]{background:var(--text);color:var(--ground)}
+.gear{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text2);padding:0}
+.gear[aria-current="page"]{background:var(--slate);color:var(--text)}
+.item .de{font-size:14px;color:var(--text2)}
 .seg button[aria-pressed="true"]{background:var(--slate);color:var(--text)}
 
 /* signal tiles: text on a signal is always Void */
@@ -245,4 +246,6 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <script src="sharefile.js" charset="utf-8"></script>
 <script src="plain.js" charset="utf-8"></script>
 <script src="guide.js" charset="utf-8"></script>
+<script src="ovrin-talk.js" charset="utf-8"></script>
+<script src="four.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>

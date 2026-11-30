@@ -16,17 +16,19 @@ const GUIDE_T={
  doDont:['Don’t','Niet doen','À éviter'], doDo:['Do','Doen','À faire'],
  hlTitle:['Highlights','Hoogtepunten','Faits marquants'],
  hlWeek:['This week','Deze week','Cette semaine'], hlTwo:['Last 14 days (all the app keeps)','Laatste 14 dagen (alles wat de app bewaart)','14 derniers jours (tout ce que l’app garde)'],
+ hlBoth:['This week and the last 14 days','Deze week en de laatste 14 dagen','Cette semaine et les 14 derniers jours'],
  hlLine:['Highest: {lvl} on {d}. {x}','Hoogste: {lvl} op {d}. {x}','Le plus haut : {lvl} le {d}. {x}'],
  hlNone:['No earlier days stored yet.','Nog geen eerdere dagen bewaard.','Aucun jour précédent enregistré.'],
  howTitle:['How it works','Zo werkt het','Comment ça marche'],
  how1:['Sentinel watches official sources and shows one level: Calm, Watch, Warning or Critical, with what to do.','Sentinel volgt officiële bronnen en toont één niveau: Rustig, Let op, Waarschuwing of Kritiek, met wat je moet doen.','Sentinel suit des sources officielles et affiche un niveau : Calme, Vigilance, Alerte ou Critique, avec quoi faire.'],
- how2:['Kit: answer 3 questions on Home, then buy a little each week.','Pakket: beantwoord 3 vragen bij Thuis en koop elke week een beetje.','Kit : répondez à 3 questions dans Maison, puis achetez un peu chaque semaine.'],
+ how2:['Ready: answer the 3 quick questions, then buy a little each week.','Klaar: beantwoord de 3 snelle vragen en koop elke week een beetje.','Prêt : répondez aux 3 questions rapides, puis achetez un peu chaque semaine.'],
  how3:['Share your plan with your household. Nothing leaves this phone unless you share it.','Deel je plan met je huisgenoten. Niets verlaat deze telefoon tenzij je het deelt.','Partagez votre plan avec votre foyer. Rien ne quitte ce téléphone sauf si vous le partagez.'],
- howStart:['Start with Home','Begin bij Thuis','Commencer par Maison'], howOk:['Got it','Begrepen','Compris'],
+ howOk:['Got it','Begrepen','Compris'],
  rlTitle:['Is this real?','Is dit echt?','Est-ce vrai ?'],
  rlIntro:['Paste a warning you received. It is checked on this phone and not stored or sent.','Plak een waarschuwing die je kreeg. Ze wordt op deze telefoon nagekeken, niet bewaard of verstuurd.','Collez un avertissement reçu. Il est vérifié sur ce téléphone, ni gardé ni envoyé.'],
  rlLabel:['Message text, with the sender if you have it','Tekst van het bericht, met de afzender als je die hebt','Texte du message, avec l’expéditeur si vous l’avez'],
  rlGo:['Check','Controleren','Vérifier'],
+ rlDown:['Phone, internet, bank or a website not working? See if others report the same outage:','Werkt je telefoon, internet, bank of een website niet? Kijk of anderen dezelfde storing melden:','Téléphone, internet, banque ou site en panne ? Voyez si d’autres signalent la même panne :'],
  rlSent:['It carries a Sentinel signature line. This page cannot prove it (the key stays with Sentinel); the family channel checks every message and warns about fakes and replays within 15 minutes.','Het draagt een Sentinel-handtekeningregel. Deze pagina kan dat niet bewijzen (de sleutel blijft bij Sentinel); het familiekanaal controleert elk bericht en waarschuwt binnen 15 minuten voor vervalsingen en herhalingen.','Il porte une ligne de signature Sentinel. Cette page ne peut pas le prouver (la clé reste chez Sentinel) ; le canal familial vérifie chaque message et signale faux et rediffusions en 15 minutes.'],
  rlBeOk:['The sender is a real BE-Alert number (1789 or 0477 77 77 55). Follow its instructions.','De afzender is een echt BE-Alert-nummer (1789 of 0477 77 77 55). Volg de instructies.','L’expéditeur est un vrai numéro BE-Alert (1789 ou 0477 77 77 55). Suivez ses consignes.'],
  rlBeAsk:['It says BE-Alert. Check the sender: real BE-Alert comes only from 1789 or 0477 77 77 55. Anything else is fake.','Het noemt BE-Alert. Kijk naar de afzender: echte BE-Alert komt alleen van 1789 of 0477 77 77 55. Al het andere is vals.','Il se dit BE-Alert. Vérifiez l’expéditeur : le vrai BE-Alert vient uniquement du 1789 ou du 0477 77 77 55. Le reste est faux.'],
@@ -37,8 +39,8 @@ function guideText(){Object.assign(T,GUIDE_T,LEAVE_T,LEAVE2_T)}
 
 /* Leave at once: the only three cases where official pages say to leave without waiting for the authorities.
    Approved by the owner 27 Nov 18:43 ("Approve the three"; docs/COMPLETE.md D6). Flood and silent official channels are
-   not leave-at-once cases: the owner chose them later the same evening as a separate card (LEAVE2_T below); a long
-   freezing cut gets no line. Wording checked against the pages on 27 Nov:
+   not leave-at-once cases: the owner chose them later the same evening as a separate card (LEAVE2_T below); the
+   freezing-cut lines were added on 30 Nov in the same card. Wording checked against the pages on 27 Nov:
    fire belgium.be (NL/FR) and crisiscentrum.be (NL); gas fluxys.com (NL/FR/EN); CO vlaanderen.be (NL, all four
    steps) and centreantipoisons.be (FR, 112 and symptoms). */
 const LEAVE_T={
@@ -65,11 +67,19 @@ const LEAVE2_T={
  lwTitle:['In other cases','In andere gevallen','Dans les autres cas'],
  lw1:['Flood: leave when the emergency services say so. Take spare clothes and boots.','Overstroming: vertrek wanneer de hulpdiensten het zeggen. Neem reservekleding en laarzen mee.','Inondation : partez quand les services de secours le disent. Emportez des vêtements de rechange et des bottes.'],
  lw2:['Our own advice, not an official instruction: if official channels stay silent, stay in, keep the FM radio on and check in with your circle.','Ons eigen advies, geen officiële instructie: blijven de officiële kanalen stil, blijf dan binnen, laat de FM-radio aan en meld je bij je kring.','Notre propre conseil, pas une consigne officielle : si les canaux officiels restent silencieux, restez à l’intérieur, laissez la radio FM allumée et contactez votre cercle.'],
- lwSrc:['Source for the flood line: {s}','Bron voor de overstromingsregel: {s}','Source pour l’inondation : {s}']
+ lw3:['Long power cut in freezing weather: babies, older people and the chronically ill are most at risk. A baby must never sleep in an unheated room. Medical equipment that cannot run without power: call 112. Someone who stops shivering, goes stiff or becomes drowsy or confused: call 112 and move them somewhere warmer.','Lange stroompanne bij vrieskou: baby’s, ouderen en chronisch zieken lopen het meeste risico. Laat een baby nooit in een onverwarmde kamer slapen. Medische apparatuur die niet zonder stroom kan: bel 112. Rilt iemand niet meer, verstijft die of wordt die suf of verward: bel 112 en breng de persoon naar een warmere plaats.','Longue panne de courant par grand froid : les bébés, les personnes âgées et les malades chroniques sont les plus à risque. Ne laissez jamais un bébé dormir dans une pièce non chauffée. Un appareil médical qui ne fonctionne pas sans courant : appelez le 112. Quelqu’un qui ne frissonne plus, se raidit, devient somnolent ou confus : appelez le 112 et emmenez-le dans un endroit plus chaud.'],
+ lw4:['Our own advice, not an official instruction: if you cannot keep one room warm and a baby, an older person or someone ill lives with you, go to your host address while travel is still safe.','Ons eigen advies, geen officiële instructie: kun je geen enkele kamer warm houden en woont er een baby, een oudere of iemand die ziek is bij je, ga dan naar je opvangadres zolang reizen nog veilig is.','Notre propre conseil, pas une consigne officielle : si vous ne pouvez garder aucune pièce au chaud et qu’un bébé, une personne âgée ou une personne malade vit avec vous, allez à votre adresse d’accueil tant que le trajet reste sûr.'],
+ lwSrc:['Sources: {s}','Bronnen: {s}','Sources : {s}']
 };
 const LEAVE2_SRC=['Crisis Centre, river flood','https://crisiscentrum.be/nl/risicos-belgie/natuurlijke-risicos/fluviale-overstroming-rivier','https://centredecrise.be/fr/risques-en-belgique/risques-naturels/inondation-fluviale-ou-de-riviere','https://crisiscenter.be/en/risks-belgium/natural-risks/fluvial-riverine-flood'];
-function leaveElseHtml(){return `<div class="card" id="lvelse"><span class="lbl">${t('lwTitle')}</span><ul><li>${t('lw1')}</li><li>${t('lw2')}</li></ul>
- <p class="muted" style="font-size:14px">${t('lwSrc',{s:`<a href="${esc(lvUrl(LEAVE2_SRC))}" target="_blank" rel="noopener">${esc(LEAVE2_SRC[0])}</a>`})}</p></div>`}
+/* Freezing cut, sources read 27 Nov 2026 (review, section 8): belgium.be "intense kou" / "grand froid" (who is at risk,
+   the baby room), gezondheidenwetenschap.be onderkoeling, Red Cross Flanders (112 signs, somewhere warmer), Fluvius
+   (medical equipment: call 112). No official page gives a temperature at which to leave, so lw4 is labelled as ours. */
+const COLD_SRC=[['Belgium.be, intense cold','https://www.belgium.be/nl/gezondheid/gezondheidsrisico_s/klimaat/intense_kou','https://www.belgium.be/fr/sante/risques_pour_la_sante/risques_climatiques/grand_froid'],
+ ['Gezondheid en Wetenschap, hypothermia','https://www.gezondheidenwetenschap.be/eerste-hulp/wat-doen-bij-onderkoeling',''],
+ ['Fluvius, outages','https://www.fluvius.be/nl/veelgestelde-vragen/veelgestelde-vragen-over-storingen','']];
+function leaveElseHtml(){return `<div class="card" id="lvelse"><span class="lbl">${t('lwTitle')}</span><ul><li>${t('lw1')}</li><li>${t('lw3')}</li><li>${t('lw4')}</li><li>${t('lw2')}</li></ul>
+ <p class="muted" style="font-size:14px">${t('lwSrc',{s:[LEAVE2_SRC,...COLD_SRC].map(x=>`<a href="${esc(lvUrl(x))}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(', ')})}</p></div>`}
 
 /* Do's and don'ts. s = sources, each fetched 27 Nov 2026 (quotes in docs/sources/2026-11-27-power-cut-dos.md). */
 const DOS=[
@@ -103,27 +113,37 @@ function highlightsCard(){const all=(LIVE&&LIVE.days)||[];if(!LIVE)return '';
  const cut=new Date(Date.now()-7*864e5).toISOString().slice(0,10),wk=all.filter(x=>x.d>=cut);
  const line=h=>h?esc(t('hlLine',{lvl:tr(T.lvl)[h.d.max],d:fmtWhen(h.d.d),x:h.top?plainTitle(h.top,sigT,x=>fmtWhen(x)):''})):t('hlNone');
  return `<div class="card" id="hl"><span class="lbl">${t('hlTitle')}</span>
-  <div class="sec"><span class="lbl">${t('hlWeek')}</span><p style="overflow-wrap:anywhere">${line(hlOf(wk))}</p></div>
-  <div class="sec"><span class="lbl">${t('hlTwo')}</span><p style="overflow-wrap:anywhere">${line(hlOf(all))}</p></div></div>`}
+  ${(()=>{const a=hlOf(wk),b=hlOf(all),sec=(k,h)=>`<div class="sec"><span class="lbl">${t(k)}</span><p style="overflow-wrap:anywhere">${line(h)}</p></div>`;
+   return a&&b&&a.d===b.d?sec('hlBoth',a):sec('hlWeek',a)+sec('hlTwo',b)})()}</div>`}  // the same day twice is shown once (2026-11-29)
 
 /* How it works: shown on the Ovrin home until "Got it" (S.howSeen, this device only). */
 function howCard(){if(S.howSeen)return '';
  return `<div class="card" id="how"><span class="lbl">${t('howTitle')}</span><ol>${['how1','how2','how3'].map(k=>`<li>${t(k)}</li>`).join('')}</ol>
-  <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn" data-go="home">${t('howStart')}</button><button class="btn" id="howOk">${t('howOk')}</button></div></div>`}
+  <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn" id="howOk">${t('howOk')}</button></div></div>`}
 
 /* Is this real? Pure function on the pasted text; returns the key of the answer. Nothing is stored or sent. */
+let REAL='',REALSYS='';
 const SENT_SIG=/--\s*sentinel sig [0-9a-f]{16}\s*$/i;
 const BE_NUM=/(^|\D)(1789|0?477\s?77\s?77\s?55|\+32\s?477\s?77\s?77\s?55)(\D|$)/;
 function realCheck(x){x=String(x||'').slice(0,4000).trim();if(!x)return 'rlEmpty';
  if(SENT_SIG.test(x))return 'rlSent';
  if(/be-?alert/i.test(x))return BE_NUM.test(x)?'rlBeOk':'rlBeAsk';
+ const o=/\b(nl|fr|lu|de)-?alert\b|\b(nina)\b/i.exec(x);if(o){REALSYS=o[1]?o[1].toUpperCase():'DE';return 'rlOther'}
  return 'rlNo'}
-let REAL='';
 function realCard(){return `<div class="card" id="real"><span class="lbl">${t('rlTitle')}</span><p class="muted" style="font-size:14px">${t('rlIntro')}</p>
- <div class="field" style="flex-direction:column;align-items:stretch"><label for="realTx">${t('rlLabel')}</label><textarea id="realTx" rows="4" maxlength="4000" style="font-size:16px;min-height:96px"></textarea></div>
- <div><button class="btn" id="realGo">${t('rlGo')}</button></div><p id="realOut" role="status" aria-live="polite">${REAL?esc(t(REAL)):''}</p></div>`}
+ <div class="field" style="flex-direction:column;align-items:stretch"><label for="realTx">${t('rlLabel')}</label><textarea id="realTx" rows="3" maxlength="4000" style="font-size:16px;min-height:72px"></textarea></div>
+ <div><button class="btn" id="realGo">${t('rlGo')}</button></div><p id="realOut" role="status" aria-live="polite">${REAL?realText(REAL):''}</p>
+ <p>${t('alertIs',{c:esc(cName()),n:alertLink()})}</p>
+ <p class="muted" style="font-size:14px">${t('rlDown')} ${downFor().map(([u,n])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(' · ')}</p></div>`}
+/* Downdetector by country (the owner 2026-11-19: "Down detector as a source"). Linked, not read: its pages sit behind a
+   bot check (HTTP 403 challenge, 2026-11-29) and downdetector.be redirects to allestoringen.be. */
+const DOWN=[['https://allestoringen.be/','allestoringen.be','BE'],['https://allestoringen.nl/','allestoringen.nl','NL'],['https://downdetector.fr/','downdetector.fr','FR'],['https://allestoerungen.de/','allestoerungen.de','DE']];
+/* The reader's own country first; Luxembourg has no site of its own, so it keeps the order. */
+const downFor=()=>[...DOWN].sort((a,b)=>(b[2]===S.country)-(a[2]===S.country));
+/* rlOther links the official site of the system the message names (NL-, FR-, LU- or DE-Alert, or NINA). */
+const realText=k=>k==='rlOther'?t('rlOther',{n:alertLink(REALSYS||S.country)}):esc(t(k));
 
 function guideClick(b){
  if(b.id==='howOk'){S.howSeen=1;save();render();const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
- if(b.id==='realGo'){const x=document.getElementById('realTx');REAL=realCheck(x&&x.value);const o=document.getElementById('realOut');if(o)o.textContent=t(REAL);return true}
+ if(b.id==='realGo'){const x=document.getElementById('realTx');REAL=realCheck(x&&x.value);const o=document.getElementById('realOut');if(o)o.innerHTML=realText(REAL);return true}
  return false}
