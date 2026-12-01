@@ -18,14 +18,19 @@ const PWA_T={
    both fetched 1 Dec 2026. Shown on Today once the three questions are answered, only in a browser: never inside the installed
    app or inside claude.ai, and gone for good after Install or Not now (S.instSeen, this device only). "Works offline" is not
    claimed until it is tested in airplane mode on a real phone. English until the owner approves the design (NL/FR slots hold EN). */
-const INST_EN=x=>[x,x,x];
 const INST_T={
- instT:INST_EN('Put Ovrin Sentinel on your home screen'),
- instH:INST_EN('Put it on your phone'),
- instWhy:INST_EN('It works like an app: an icon on your home screen that opens full screen. No app store and no account.'),
- instIos:INST_EN('<strong>iPhone:</strong> in Safari, tap the button with three dots (⋯) on the bar that shows the web address; that bar is at the bottom of the screen, or at the top on some phones. Tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.'),
- instAnd:INST_EN('<strong>Android:</strong> in Chrome, tap the three dots (⋮) at the top right, next to the web address, then Install.'),
- instGo:INST_EN('Install'), instNo:INST_EN('Not now')
+ instT:['Put Ovrin Sentinel on your home screen','Zet Ovrin Sentinel op je beginscherm','Mettez Ovrin Sentinel sur votre écran d’accueil'],
+ instH:['Put it on your phone','Zet het op je telefoon','Mettez-le sur votre téléphone'],
+ instWhy:['It works like an app: an icon on your home screen that opens full screen. No app store and no account.',
+  'Het werkt als een app: een pictogram op je beginscherm dat schermvullend opent. Geen app store en geen account.',
+  'Il fonctionne comme une app : une icône sur votre écran d’accueil qui s’ouvre en plein écran. Ni app store ni compte.'],
+ instIos:['<strong>iPhone:</strong> in Safari, tap the button with three dots (⋯) on the bar that shows the web address; that bar is at the bottom of the screen, or at the top on some phones. Tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.',
+  '<strong>iPhone:</strong> tik in Safari op de knop met drie puntjes (⋯) op de balk met het webadres; die balk staat onderaan, of bovenaan op sommige toestellen. Tik op Delen en dan op Zet op beginscherm. Zet Openen als webapp aan en tik op Voeg toe.',
+  '<strong>iPhone :</strong> dans Safari, touchez le bouton à trois points (⋯) sur la barre qui affiche l’adresse web ; cette barre est en bas, ou en haut sur certains téléphones. Touchez Partager, puis Sur l’écran d’accueil. Activez Ouvrir comme app web et touchez Ajouter.'],
+ instAnd:['<strong>Android:</strong> in Chrome, tap the three dots (⋮) at the top right, next to the web address, then Install.',
+  '<strong>Android:</strong> tik in Chrome op de drie puntjes (⋮) rechtsboven, naast het webadres, en dan op Installeren.',
+  '<strong>Android :</strong> dans Chrome, touchez les trois points (⋮) en haut à droite, à côté de l’adresse web, puis Installer.'],
+ instGo:['Install','Installeren','Installer'], instNo:['Not now','Niet nu','Plus tard']
 };
 function pwaText(){Object.assign(T,PWA_T,INST_T)}
 /* Which phone: iPhone/iPad (iPadOS reports a Mac with touch), Android, or unknown (then both lines). */

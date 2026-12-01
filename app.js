@@ -32,10 +32,18 @@ const T={
  openWeek:['Open this week’s basket →','Open het mandje van deze week →','Ouvrir le panier de la semaine →'],
  agents:['Agents','Agenten','Agents'], guarding:['Sentinel · watching the world and your kit','Sentinel · waakt over de wereld en je pakket','Sentinel · veille sur le monde et votre kit'],
  snapshot:['Snapshot of Sentinel’s report, {d}. This page does not update by itself yet; live alerts reach your phone through ntfy.','Momentopname van Sentinels rapport, {d}. Deze pagina werkt zichzelf nog niet bij; live meldingen komen via ntfy op je telefoon.','Instantané du rapport de Sentinel, {d}. Cette page ne se met pas encore à jour seule ; les alertes en direct arrivent sur votre téléphone via ntfy.'],
+ noFeedH:['Unknown — no verified feed','Onbekend — geen geverifieerde feed','Inconnu — aucun flux vérifié'],
+ noFeedP:['This page is showing example data from 10 Nov 2026, not the current level. Do not act on it. Check BE-Alert or your phone alerts.','Deze pagina toont voorbeeldgegevens van 10 nov 2026, niet het huidige niveau. Handel er niet op. Controleer BE-Alert of je telefoonmeldingen.','Cette page montre des données d’exemple du 10 nov. 2026, pas le niveau actuel. N’agissez pas sur cette base. Vérifiez BE-Alert ou vos alertes téléphone.'],
+ noFeedTile:['No feed','Geen feed','Aucun flux'],
+ liveDelayed:['Last update {d} ({n} ago). The feed is published hourly; the next update is due soon.','Laatste update {d} ({n} geleden). De feed wordt elk uur gepubliceerd; de volgende update volgt binnenkort.','Dernière mise à jour {d} (il y a {n}). Le flux est publié toutes les heures ; la prochaine mise à jour arrive bientôt.'],
  liveOk:['Live from Sentinel. Last scan: {d}.','Live van Sentinel. Laatste scan: {d}.','En direct de Sentinel. Dernier scan : {d}.'],
- liveStale:['This page stopped updating {n} ago (last scan: {d}). The iMac that feeds it is off or asleep. Phone alerts still run from the cloud backup, once an hour.','Deze pagina wordt sinds {n} niet meer bijgewerkt (laatste scan: {d}). De iMac die ze voedt staat uit of slaapt. Meldingen op je telefoon lopen door via de cloudback-up, één keer per uur.','Cette page n’est plus mise à jour depuis {n} (dernier scan : {d}). L’iMac qui l’alimente est éteint ou en veille. Les alertes sur téléphone continuent via la sauvegarde cloud, une fois par heure.'],
+ liveStale:['No update for {n} (last scan: {d}). The feed is published hourly. If this lasts more than two hours, the home Mac may be off; phone alerts may still run from the cloud backup.','Geen update sinds {n} (laatste scan: {d}). De feed wordt elk uur gepubliceerd. Duurt dit langer dan twee uur, dan staat de Mac thuis mogelijk uit; telefoonmeldingen lopen mogelijk door via de cloudback-up.','Pas de mise à jour depuis {n} (dernier scan : {d}). Le flux est publié toutes les heures. Si cela dure plus de deux heures, le Mac à la maison est peut-être éteint ; les alertes téléphone peuvent continuer via la sauvegarde cloud.'],
  lastKnown:['Last known','Laatst bekend','Dernier état connu'],
- staleDo:['Trust your phone alerts over this page until it updates again. Wake the iMac to restart it.','Vertrouw op de meldingen op je telefoon tot deze pagina weer bijwerkt. Maak de iMac wakker om ze te herstarten.','Fiez-vous aux alertes de votre téléphone tant que cette page n’est pas à jour. Réveillez l’iMac pour la relancer.'],
+ saveFailT:['This device is not saving your changes','Dit toestel bewaart je wijzigingen niet','Cet appareil n’enregistre pas vos modifications'],
+ saveFailP:['Your ticks, plan and meeting points may be lost. Print the plan or install the app, and check that private browsing is off.','Je vinkjes, plan en afspraakpunten kunnen verloren gaan. Druk het plan af of installeer de app, en controleer of privénavigatie uit staat.','Vos cases, votre plan et vos points de rendez-vous peuvent être perdus. Imprimez le plan ou installez l’app, et vérifiez que la navigation privée est désactivée.'],
+ emgT:['In immediate danger','Meteen gevaar','Danger immédiat'],
+ emgP:['Smoke, gas or CO: leave now, then call. For official alerts, BE-Alert.','Rook, gas of CO: ga nu naar buiten en bel dan. Voor officiële meldingen: BE-Alert.','Fumée, gaz ou CO : sortez maintenant, puis appelez. Pour les alertes officielles : BE-Alert.'],
+ staleDo:['Trust your phone alerts over this page until it updates again. The feed has not updated for over 90 minutes; check the home Mac and your phone alerts.','Vertrouw op de meldingen op je telefoon tot deze pagina weer bijwerkt. De feed is al meer dan 90 minuten niet bijgewerkt; controleer de Mac thuis en je telefoonmeldingen.','Fiez-vous aux alertes de votre téléphone tant que cette page n’est pas à jour. Le flux n’a pas été mis à jour depuis plus de 90 minutes ; vérifiez le Mac à la maison et vos alertes téléphone.'],
  mt:['','Vaste signalen zijn vertaald; krantenkoppen blijven in de taal van hun bron.','Les signaux à format fixe sont traduits ; les titres de presse restent dans la langue de leur source.'],
  saved:['Print sheet saved. Open the file and print it.','Afdrukblad opgeslagen. Open het bestand en druk het af.','Feuille d’impression enregistrée. Ouvrez le fichier et imprimez-le.'],
  printFail:['Could not save here. Open this page in a browser and print from there.','Opslaan lukt hier niet. Open deze pagina in een browser en druk daar af.','Enregistrement impossible ici. Ouvrez cette page dans un navigateur et imprimez de là.'],
@@ -146,7 +154,8 @@ try{const s=JSON.parse(localStorage.getItem('ovrin-sentinel-v1')||'null'); if(s&
 S.share=Object.assign({house:'',circle:'',st:'ok',stT:0,rally:''},S.share||{});S.peers={house:(S.peers&&S.peers.house)||{},circle:(S.peers&&S.peers.circle)||{}};
 S.tt=S.tt||{};for(const k in S.ticks)if(!S.tt[k])S.tt[k]=1;
 S.ed='ovrin';S.country=okCountry(S.country);if(typeof S.de!=='boolean')S.de=true;if(S.ht&&!S.q3)S.q3=1;if(S.howSeen||S.q3)S.onbSeen=1;  // people who already use the app skip the new onboarding (design plan P7)
-const save=()=>{try{localStorage.setItem('ovrin-sentinel-v1',JSON.stringify(S))}catch(e){}syncSoon()};
+let SAVE_FAIL=false;
+const save=()=>{try{const v=JSON.stringify(S);localStorage.setItem('ovrin-sentinel-v1',v);if(localStorage.getItem('ovrin-sentinel-v1')!==v)throw new Error('read-back')}catch(e){SAVE_FAIL=true}syncSoon()};
 const li=()=>LANGS.indexOf(S.lang);
 const t=(k,v)=>{let s=T[k][li()]; if(v) for(const x in v) s=s.split('{'+x+'}').join(v[x]); return s};
 const tr=a=>a[li()];
@@ -282,7 +291,7 @@ const HOSTED=['https://ovrin-umber.vercel.app/'];  // the backup copy's address 
 const cur=()=>LIVE||SENT;
 const sigT=s=>(S.lang!=='en'&&s[S.lang])||(S.lang!=='en'&&/^News \([\w -]+\): /.test(s.t||'')?s.t.replace(/^News \(([\w -]+)\): /,S.lang==='fr'?'Actualité ($1) : ':'Nieuws ($1): '):'')||s.t||tr(s.n);
 const ageMin=()=>LIVE?Math.round((Date.now()-new Date(LIVE.updated))/6e4):0;
-const stale=()=>!!LIVE&&ageMin()>45;
+const stale=()=>!!LIVE&&ageMin()>90;  // one missed hourly publish is not a dead monitor
 const dur=m=>m<90?m+' min':m<2880?Math.round(m/60)+' h':Math.round(m/1440)+' d';
 const clampLv=x=>Math.max(0,Math.min(3,x|0));
 /* p = when the source published it (pk 't' = date and time, 'd' = date only); f = when Sentinel first saw it. */
@@ -305,8 +314,9 @@ const okChecks=c=>{c=c&&typeof c==='object'?c:{};return {feeds:(Array.isArray(c.
 const okFailing=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.name==='string').slice(0,30).map(x=>({name:x.name.slice(0,80)}));
 function setLive(d){if(!d||typeof d.level!=='number'||!Array.isArray(d.sigs)||isNaN(new Date(d.updated)))return;
  const prevLv=LIVE?LIVE.level:null;
- LIVE={level:clampLv(d.level),updated:d.updated,count:d.count|0,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').map(s=>({lv:clampLv(s.lv),dom:String(s.dom||''),t:s.t,nl:typeof s.nl==='string'?s.nl:'',fr:typeof s.fr==='string'?s.fr:'',u:String(s.u||''),code:String(s.code||''),type:String(s.type||''),p:okWhen(s.p),pk:s.pk==='t'?'t':'d',f:okWhen(s.f),b:s.bucket==='macro'||s.bucket==='global_watch'?s.bucket:'',pl:okPlace(s.place),old:s.old_data===true||s.old===1,...okMore(s)})),days:okDays(d.days)};
+ LIVE={level:clampLv(d.level),updated:d.updated,count:d.count|0,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').map(s=>({id:String(s.id||''),lv:clampLv(s.lv),dom:String(s.dom||''),t:s.t,nl:typeof s.nl==='string'?s.nl:'',fr:typeof s.fr==='string'?s.fr:'',u:String(s.u||''),code:String(s.code||''),type:String(s.type||''),p:okWhen(s.p),pk:s.pk==='t'?'t':'d',f:okWhen(s.f),b:s.bucket==='macro'||s.bucket==='global_watch'?s.bucket:'',pl:okPlace(s.place),old:s.old_data===true||s.old===1,...okMore(s)})),days:okDays(d.days)};
  LIVE.checked=(Array.isArray(d.checked)?d.checked:[]).filter(s=>s&&typeof s.t==='string').slice(0,120).map(s=>Object.assign(okSig(s),{lv:0},okMore(s)));
+ LIVE.basis=Array.isArray(d.level_basis)?d.level_basis.filter(b=>b&&typeof b.theme==='string').slice(0,12).map(b=>({theme:String(b.theme).slice(0,40),domains:b.domains&&typeof b.domains==='object'?b.domains:{},ids:Array.isArray(b.ids)?b.ids.filter(x=>typeof x==='string').slice(0,60):[]})):[];
  LIVE.outlook=okOutlook(d.outlook);LIVE.early=okEarly(d.early);LIVE.checks=okChecks(d.checks);LIVE.failing=okFailing(d.failing);LIVE.be=okBe(d.belgium);
  const px=okPx(d.prices);if(px){S.px=px;PXLIVE=true}
  noteLevel(prevLv,LIVE.level);
@@ -314,7 +324,8 @@ function setLive(d){if(!d||typeof d.level!=='number'||!Array.isArray(d.sigs)||is
 function liveNote(){let s,dot='';
  if(!LIVE)s=t('snapshot',{d:SENT.at[S.lang]});
  else{const age=ageMin(),when=new Date(LIVE.updated).toLocaleString(S.lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  s=age>45?t('liveStale',{d:when,n:dur(age)}):t('liveOk',{d:when});if(S.lang!=='en')s+=' '+t('mt');dot=`<span class="dot" style="background:${age>45?'var(--ignite)':'var(--mint)'}"></span> `}
+  /* The feed is published hourly: 56-90 min is normal cadence, not a dead monitor. */
+  s=age>90?t('liveStale',{d:when,n:dur(age)}):age>55?t('liveDelayed',{d:when,n:dur(age)}):t('liveOk',{d:when});if(S.lang!=='en')s+=' '+t('mt');dot=`<span class="dot" style="background:${age>90?'var(--ignite)':'var(--mint)'}"></span> `}
  const x=liveErr==='hosted'?`<p class="muted" style="font-size:14px">${t('openLive')} <a href="${HOSTED[0]}" target="_blank" rel="noopener">${HOSTED[0].replace(/^https:\/\/|\/$/g,'')}</a></p>`:liveErr==='refused'?`<p role="status" style="font-size:14px">${t('feedRefused')}</p>`:'';
  return `<p class="muted" style="font-size:14px">${dot}${s}</p>${x}`}
 const DO={
@@ -439,6 +450,9 @@ function header(){return `<header class="top"><div class="brand">${markHtml(32)}
  <div class="row" style="gap:6px;flex-wrap:nowrap"><div class="seg" role="group" aria-label="Language">${LANGS.map(l=>`<button id="lang-${l}" aria-pressed="${S.lang===l}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
  <button class="gear" id="hsearch" data-go="search" aria-label="${t('srchBtn')}" ${S.page==='search'?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM15.4 15.4L20 20"/></svg></button>
  <button class="gear" id="gear" data-go="home" aria-label="${t('settings')}" ${S.page==='home'||S.page==='about'?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div></header>${levelNotice()}`}
+function emergencyCard(){return `<div class="card" style="border-color:var(--flare);flex-direction:row;align-items:center;gap:12px">
+ <a class="btn primary" href="tel:112" style="flex:none;font-weight:700">112</a>
+ <div class="stack" style="gap:2px;min-width:0"><strong>${t('emgT')}</strong><span class="muted" style="font-size:14px">${t('emgP')}</span></div></div>`}
 function chips(){const h=H(),c=[];
  if(h.adults)c.push(t('chipA',{n:h.adults})); if(h.older)c.push(t('chipO',{n:h.older})); if(h.kids)c.push(t('chipK',{n:h.kids})); if(h.babies)c.push(t('chipB',{n:h.babies}));
  for(const a of h.animals)c.push(`${t(a.sp)} ${a.kg} kg`);
@@ -523,8 +537,10 @@ function pageOvrin(){const hr=new Date().getHours(),g=hr<12?'morning':hr<18?'aft
   all=allItems(),dn=all.filter(i=>S.ticks[i.id]).length,lv=cur().level;
  const d=new Date().toLocaleDateString(S.lang,{weekday:'short',day:'numeric',month:'short'});
  return header()+`
+ ${SAVE_FAIL?`<div class="card" role="alert" style="border-color:var(--flare)"><strong>${t('saveFailT')}</strong><p class="muted" style="font-size:14px">${t('saveFailP')}</p></div>`:''}
  <div class="stack"><span class="lbl">${esc(cTitle())} · ${esc(d)}</span><h1>${t(g)}${S.name?', '+esc(S.name):''}.</h1>
  <p class="muted">${left.length?t('sub1',{n:left.length}):t('sub0')}</p>${readBtn()}</div>
+ ${emergencyCard()}
  ${onbCard()}
  ${q3Due()?q3Card('today'):''}
  ${installCard()}
@@ -532,7 +548,7 @@ function pageOvrin(){const hr=new Date().getHours(),g=hr<12?'morning':hr<18?'aft
  ${beCard()}
  ${circleCard()}
  <div class="tiles">
-  <button class="tile sev${lv}" data-go="sentinel"><span class="k">${t('sentLevel')}</span><span class="v">${tr(T.lvl)[lv]}</span>${failN()?`<span class="tfail">${t('srcDown',{n:failN()})}</span>`:''}</button>
+  <button class="tile sev${LIVE?lv:0}" data-go="${LIVE?'sentinel':'check'}"><span class="k">${t('sentLevel')}</span><span class="v">${LIVE?tr(T.lvl)[lv]:t('noFeedTile')}</span>${!LIVE?`<span class="tfail">${t('noFeedH')}</span>`:failN()?`<span class="tfail">${t('srcDown',{n:failN()})}</span>`:''}</button>
   <button class="tile ${left.length?'t-flare':'t-mint'}" data-week="${w}"><span class="k">${t('week')} ${String(w).padStart(2,'0')}</span><span class="v">${left.length?t('left',{n:left.length,e:wCost(w)}):t('weekDone')}</span></button>
   <button class="tile neutral" data-go="kit"><span class="k">${t('autonomy')}</span><span class="v">${kitKnown()?t('days',{n:wk.d})+' · '+t('weakest',{x:t(wk.k).toLowerCase()}):t('kitAskTile')}</span></button>
   <button class="tile ${dn?'t-mint':'neutral'}" data-go="${kitKnown()?'kit':'home'}"><span class="k">${t('doneItems')}</span><span class="v">${kitKnown()?t('ofItems',{a:dn,b:all.length}):t('kitAskBtn')}</span></button>
@@ -632,8 +648,8 @@ function pageSentinel(){SRCED='o';const V=view(),lv=V.level,past=!!V.day;
  const doCard=(l,title)=>`<div class="card do"><span class="lbl" style="color:${l===lv?'var(--text)':'var(--text3)'}">${title}</span><ul>${tr(DO[l]).map(x=>`<li>${x}</li>`).join('')}</ul>${l===lv?`<button class="linkbtn" data-go="kit">${t('openKit')}</button>`:''}</div>`;
  return header()+`
  <button class="linkbtn kback" data-go="ovrin" id="toToday">${t('toToday')}</button>
- <div class="stack"><span class="lbl">${t('sentinel')}</span>
-  <div class="tile sev${lv}" style="min-height:0"><span class="k">${past?t('dayOf',{d:fmtWhen(V.day.d)}):t('sentLevel')+(stale()?' · '+t('lastKnown').toLowerCase():'')}</span><span class="v" style="font-size:28px;letter-spacing:-.02em">${tr(T.lvl)[lv]}</span><span>${!past&&failN()?(lv?tr(T.lvlhint)[lv]+' ':'')+t('calmFail',{n:failN()}):tr(T.lvlhint)[lv]}</span></div>
+ <div class="stack"><h1>${t('sentinel')}</h1>
+  <div class="tile sev${lv}" style="min-height:0"><span class="k">${!LIVE?t('noFeedTile'):past?t('dayOf',{d:fmtWhen(V.day.d)}):t('sentLevel')+(stale()?' · '+t('lastKnown').toLowerCase():'')}</span><span class="v" style="font-size:28px;letter-spacing:-.02em">${LIVE?tr(T.lvl)[lv]:t('noFeedTile')}</span><span>${!LIVE?t('noFeedH'):!past&&failN()?(lv?tr(T.lvlhint)[lv]+' ':'')+t('calmFail',{n:failN()}):tr(T.lvlhint)[lv]}</span></div>
   ${liveNote()}${dayBar()}</div>
  ${past?'':outlookCard()}
  ${lv>0?doCard(lv,past?t('dayDo'):t('doNow')):''}
@@ -664,7 +680,7 @@ function stepper(k){return `<div class="field"><span id="l-${k}">${t(k)}</span><
 function sel(k,opts){return `<div class="field"><label for="s-${k}">${t(k)}</label><select id="s-${k}" data-sel="${k}">${opts.map(o=>`<option value="${o}" ${H()[k]===o?'selected':''}>${t(o)}</option>`).join('')}</select></div>`}
 function pageHome(){const h=H();
  return header()+`
- <div class="stack"><span class="lbl">${t('settings')}</span><h2>${t('forHouse')}</h2>${chips()}</div>
+ <div class="stack"><h1>${t('settings')}</h1><h2>${t('forHouse')}</h2>${chips()}</div>
  ${q3Card('home')}
  <details class="card more" id="more-house"><summary>${t('moreT')}</summary><p class="muted" style="font-size:14px">${t('whyHouse')}</p>${sel('heat',['gas','electric','heatpump','wood','district'])}${sel('cooker',['gas','electric'])}${sel('outdoor',['none','balcony','garden'])}${sel('storage',['none','cupboard','cellar'])}${sel('nuc',['unknown','yes','no'])}
   <div class="field"><label for="c-car">${t('car')}</label><input type="checkbox" id="c-car" ${h.car?'checked':''}></div></details>
@@ -704,13 +720,15 @@ const tabName=p=>t({ovrin:'tabToday',kit:'tabReady',check:'tabCheck',map:'map'}[
 function render(keepFocus){
  const f=keepFocus&&document.activeElement&&document.activeElement.id;
  document.documentElement.lang=S.lang;
+ const PT={ovrin:t('tabToday'),kit:t('tabReady'),check:t('tabCheck'),map:t('map'),search:t('srchBtn'),sentinel:t('sentinel'),y27:'2027',home:t('settings'),about:t('onbAbout')};
+ document.title=(PT[S.page]||'Ovrin Sentinel')+' · Ovrin Sentinel';
  document.body.classList.remove('kflow');
  $('app').innerHTML=PAGES[S.page]()+printHtml();
  $('tabs').innerHTML=TABS.map(p=>`<button class="tab" id="tab-${p}" data-go="${p}" ${tabOf(S.page)===p?'aria-current="page"':''} style="--sig:${p==='ovrin'?'var(--ovrin)':p==='map'?'var(--sky)':'var(--flare)'}"><span class="dot"></span>${tabName(p)}</button>`).join('');
  if(S.page==='map'&&window.OvrinEscape)window.OvrinEscape.attach(S.lang);
  if(f&&$(f))$(f).focus();
  save()}
-function go(p){S.page=p;render();window.scrollTo(0,0)}
+function go(p){S.page=p;render();window.scrollTo(0,0);const h=document.querySelector('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 
 let resetArmed=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]');

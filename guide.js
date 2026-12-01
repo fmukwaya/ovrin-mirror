@@ -34,19 +34,41 @@ const GUIDE_T={
    concise and highly self-explanatory"). Text: docs/design/landing-and-onboarding-outline.md, approved by the owner;
    design: docs/design/landing-and-onboarding-design-plan.md. English only until the owner approves the design: the NL and
    FR slots hold the English text and the card is marked lang="en" (ONB_DONE) so screen readers read it as English. */
-const ONB_DONE={en:1};
-const en=x=>[x,x,x];
+const ONB_DONE={en:1,nl:1,fr:1};
 const ONB_T={
- onb1h:en('What this is.'), onb1:en('Ovrin Sentinel watches official Belgian and European sources and shows how things stand in one word: Calm, Watch, Warning or Critical.'),
- onb2h:en('Why it exists.'), onb2:en('In a crisis, rumours move faster than facts. Here you get the facts with their source and time, and help to get ready before you need it.'),
- onb3h:en('How to use it.'), onb3a:en('Today: the level and the news.'), onb3b:en('Ready: your kit and plan.'), onb3c:en('Check: is it true?'), onb3d:en('Map: stay or go.'),
- onb4h:en('Your data.'), onb4:en("No account. Your answers stay on this phone. Nothing is sent unless you share it. Voice input, if you use it, goes through your phone's speech service."),
- onbStart:en('Start: 3 quick questions'), onbNext:en('Next'), onbSkip:en('Skip'), onbAbout:en('About this app'), onbPos:en('{n} of 4'),
- onbNotH:en('What it is not'),
- onbNot1:en("It is not the government's alert service. For official alerts, also register with {be}."),
- onbNot2:en('One rumour never raises the level: Sentinel needs two independent sources.'),
- onbNot3:en('No ads and no tracking in the app.'),
- onbSrc:en('Sources: {yg}, 8 Jun 2026; {eb}, 30 Sep 2024; the full list of sources is in the app.')
+ onb1h:['What this is.','Wat dit is.','Ce que c’est.'],
+ onb1:['Ovrin Sentinel watches official Belgian and European sources and shows how things stand in one word: Calm, Watch, Warning or Critical.',
+  'Ovrin Sentinel volgt officiële Belgische en Europese bronnen en toont in één woord hoe de situatie is: Rustig, Let op, Waarschuwing of Kritiek.',
+  'Ovrin Sentinel suit les sources officielles belges et européennes et montre en un mot où en est la situation : Calme, Vigilance, Alerte ou Critique.'],
+ onb2h:['Why it exists.','Waarom het bestaat.','Pourquoi il existe.'],
+ onb2:['In a crisis, rumours move faster than facts. Here you get the facts with their source and time, and help to get ready before you need it.',
+  'In een crisis gaan geruchten sneller dan feiten. Hier krijg je de feiten met hun bron en tijd, en hulp om je voor te bereiden voor je ze nodig hebt.',
+  'En crise, les rumeurs vont plus vite que les faits. Ici, vous obtenez les faits avec leur source et leur heure, et de l’aide pour vous préparer avant d’en avoir besoin.'],
+ onb3h:['How to use it.','Hoe je het gebruikt.','Comment l’utiliser.'],
+ onb3a:['Today: the level and the news.','Vandaag: het niveau en het nieuws.','Aujourd’hui : le niveau et l’actualité.'],
+ onb3b:['Ready: your kit and plan.','Klaar: je pakket en plan.','Prêt : votre kit et votre plan.'],
+ onb3c:['Check: is it true?','Controleer: is het waar?','Vérifier : est-ce vrai ?'],
+ onb3d:['Map: stay or go.','Kaart: blijven of gaan.','Carte : rester ou partir.'],
+ onb4h:['Your data.','Je gegevens.','Vos données.'],
+ onb4:['No account. Your answers stay on this phone. Nothing is sent unless you share it. Voice input, if you use it, goes through your phone’s speech service.',
+  'Geen account. Je antwoorden blijven op deze telefoon. Er wordt niets verstuurd tenzij je het deelt. Spraakinvoer, als je die gebruikt, gaat via de spraakdienst van je telefoon.',
+  'Aucun compte. Vos réponses restent sur ce téléphone. Rien n’est envoyé sauf si vous le partagez. La saisie vocale, si vous l’utilisez, passe par le service vocal de votre téléphone.'],
+ onbStart:['Start: 3 quick questions','Start: 3 korte vragen','Commencer : 3 questions rapides'],
+ onbNext:['Next','Volgende','Suivant'], onbSkip:['Skip','Overslaan','Passer'],
+ onbAbout:['About this app','Over deze app','À propos de cette app'],
+ onbPos:['{n} of 4','{n} van 4','{n} sur 4'],
+ onbNotH:['What it is not','Wat het niet is','Ce que ce n’est pas'],
+ onbNot1:['It is not the government’s alert service. For official alerts, also register with {be}.',
+  'Het is niet de officiële waarschuwingsdienst. Registreer je voor officiële meldingen ook bij {be}.',
+  'Ce n’est pas le service d’alerte du gouvernement. Pour les alertes officielles, inscrivez-vous aussi à {be}.'],
+ onbNot2:['A news report needs two independent sources. An official notice can raise the level alone.',
+  'Een nieuwsbericht heeft twee onafhankelijke bronnen nodig. Een officieel bericht kan het niveau alleen verhogen.',
+  'Un article de presse nécessite deux sources indépendantes. Un avis officiel peut à lui seul faire monter le niveau.'],
+ onbNot3:['No ads and no tracking in the app.','Geen advertenties en geen tracking in de app.','Pas de publicité ni de suivi dans l’app.'],
+ onbStatus:['System status: is the feed current?','Systeemstatus: is de feed actueel?','État du système : le flux est-il à jour ?'],
+ onbSrc:['Sources: {yg}, 8 Jun 2026; {eb}, 30 Sep 2024; the full list of sources is in the app.',
+  'Bronnen: {yg}, 8 jun 2026; {eb}, 30 sep 2024; de volledige lijst staat in de app.',
+  'Sources : {yg}, 8 juin 2026 ; {eb}, 30 sept. 2024 ; la liste complète se trouve dans l’app.']
 };
 function guideText(){Object.assign(T,GUIDE_T,LEAVE_T,LEAVE2_T,ONB_T)}
 
@@ -152,6 +174,7 @@ function pageAbout(){
  ${ONB_CARDS.map((c,i)=>`<section class="card onb"${onbLang()}><h2>${t(c[0])}</h2>${onbBody(i)}</section>`).join('')}
  <section class="card onb"${onbLang()}><h2>${t('onbNotH')}</h2><ul class="plain"><li>${t('onbNot1',{be:BE_A})}</li><li>${t('onbNot2')}</li><li>${t('onbNot3')}</li></ul></section>
  ${installAbout()}
+ <p class="note"><a href="status.html" target="_blank" rel="noopener">${t('onbStatus')}</a></p>
  <p class="note"${onbLang()}>${t('onbSrc',{yg:SRC_YG,eb:SRC_EB})}</p>`}
 const focusEl=el=>{if(el){el.tabIndex=el.tabIndex<0?-1:el.tabIndex;el.focus()}};
 
@@ -179,7 +202,7 @@ const realText=k=>k==='rlOther'?t('rlOther',{n:alertLink(REALSYS||S.country)}):e
 
 function guideClick(b){
  if(b.id==='onbNext'){ONB=Math.min(3,ONB+1);render();focusEl(document.getElementById('onb-h'));return true}
- if(b.id==='onbSkip'){S.onbSeen=1;ONB=0;save();render();const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
+ if(b.id==='onbSkip'){S.onbSeen=1;S.q3skip=1;ONB=0;save();render();const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
  if(b.id==='onbStart'){S.onbSeen=1;ONB=0;save();render();focusEl(document.getElementById('q3c-today'));return true}
  if(b.id==='aboutGo'){go('about');const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
  if(b.id==='aboutBack'){go('home');focusEl(document.getElementById('aboutGo'));return true}

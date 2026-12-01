@@ -1,9 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <title>Ovrin Sentinel</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0B0B0F">
 <meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Household crisis app: the Sentinel level, the kit, the plan and the map, on this phone and working offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -121,6 +125,17 @@ textarea{background:var(--raised);border:1px solid var(--line);border-radius:10p
 .tab .dot{background:var(--slate)}
 .tab[aria-current="page"]{background:var(--slate);color:var(--text)}
 .tab[aria-current="page"] .dot{background:var(--sig,var(--ovrin))}
+/* 320 px (WCAG 1.4.10 reflow). The header is the widest row: drop the wordmark, tighten the
+   language control and keep the tab labels legible, so the layout stays 320 px wide. */
+@media (max-width:380px){
+  .app{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .top{gap:8px}
+  .brand{gap:0}
+  .brand span{display:none}
+  #hsearch{display:none} /* the same search is on Today; keeps 44 px language and gear targets */
+  .tabs nav{gap:1px;padding:4px}
+  .tab{font-size:12px;padding:5px 1px;gap:2px}
+}
 
 /* autonomy meter */
 .meter{display:grid;grid-template-columns:minmax(84px,auto) 1fr auto;gap:8px 12px;align-items:center}
@@ -298,11 +313,38 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--flare)}
   .ph{margin-bottom:6mm}
 }
 details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--text2)}
+/* No-JS floor: a crisis app must still give the numbers and the plan when scripts fail. */
+.nojs{max-width:620px;margin:0 auto;padding:28px 18px 64px;color:var(--text);font:16px/1.55 var(--sans)}
+.nojs h1{font-size:30px;line-height:1.05;margin:0 0 14px}
+.nojs p{margin:0 0 14px;color:var(--text2)}
+.nojs ul{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px}
+.nojs li{display:flex;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:8px 0}
+.nojs li b{font:600 17px var(--mono);color:var(--text);min-width:96px}
+.nojs a{color:var(--link)}
+.nojs .call{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;background:var(--flare);color:var(--void);font-weight:600;text-decoration:none;margin:6px 0 18px}
 </style>
+</head>
+<body>
 
-<div class="app" id="app"></div>
+<main class="app" id="app"></main>
 <div class="tabs"><nav id="tabs" aria-label="Sections"></nav></div>
 <div id="sheetHost"></div>
+<noscript>
+  <div class="nojs">
+    <h1>Ovrin Sentinel needs JavaScript</h1>
+    <p>This app cannot show the live Sentinel level without JavaScript. In an emergency, use these numbers and follow the official channels.</p>
+    <a class="call" href="tel:112">Call 112</a>
+    <ul>
+      <li><b>112</b><span>Ambulance and fire</span></li>
+      <li><b>101</b><span>Police (non-urgent)</span></li>
+      <li><b>1733</b><span>Doctor on duty (Belgium)</span></li>
+      <li><b>0800 65065</b><span>Gas smell (Fluvius, from outside the building)</span></li>
+      <li><b>070 245 245</b><span>Poison Centre</span></li>
+    </ul>
+    <p>Official alerts: <a href="https://www.be-alert.be/">BE-Alert</a>. Keep an FM/DAB+ radio with spare batteries. Your printed plan, meeting points and out-of-area contact are on the paper sheet in your kit.</p>
+    <p>Do not rely on this page for the current level. It is the static fallback, not a live reading.</p>
+  </div>
+</noscript>
 
 <script src="editions.js" charset="utf-8"></script>
 <script src="services-data.js" charset="utf-8"></script>
@@ -325,3 +367,5 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <script src="video-intel.js" charset="utf-8"></script>
 <script src="intel.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>
+</body>
+</html>

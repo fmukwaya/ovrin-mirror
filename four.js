@@ -76,7 +76,7 @@ function animalRow(a,i){return `<div class="animal"><select id="a-sp-${i}" data-
    <select id="a-st-${i}" data-a="${i}" data-k="stage" aria-label="${t('adult')}">${['adult','young','senior'].map(o=>`<option value="${o}" ${a.stage===o?'selected':''}>${t(o)}</option>`).join('')}</select>
    <label class="row" style="gap:6px"><input type="checkbox" id="a-nt-${i}" data-a="${i}" data-k="neut" ${a.neut?'checked':''}>${t('neut')}</label>
    <button class="linkbtn" data-rm="${i}">${t('remove')}</button></div>`}
-const q3Due=()=>!S.q3&&!!S.onbSeen;  // the three questions wait until the onboarding is done or skipped
+const q3Due=()=>!S.q3&&!S.q3skip&&!!S.onbSeen;  // Skip means skip: the questions stay available in Settings and Ready
 
 /* ---------- German names for shopping items (on by default) ---------- */
 const DE_N={iodine:'Jodtabletten aus der Apotheke',co:'CO-Melder (EN 50291)',bleach:'Chlorbleichlauge (Natriumhypochlorit) ohne Duftstoffe und eine Pipette',jerry:'2 Wasserkanister à 10 L',
@@ -110,7 +110,7 @@ function askCard(){const a=ASKA;
   ${a?`<div id="askOut"><p>${esc(a.text)}</p>${(a.links||[]).filter(l=>/^https:\/\//.test(l.u)).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(' · ')}
    <div style="margin-top:8px"><button class="btn" id="askRead" type="button">${t('readT')}</button></div></div>`:''}
   ${SRX()?`<p class="muted" style="font-size:14px">${t('micNote')}</p>`:''}</div>`}
-function pageCheck(){return header()+`<div class="stack"><h2>${t('tabCheck')}</h2><p class="muted">${t('chkIntro')}</p></div>${realCard()}${askCard()}${typeof videosCard==='function'?videosCard():''}<div class="tiles">${y27Btn()}</div>`}
+function pageCheck(){return header()+`<div class="stack"><h1>${t('tabCheck')}</h1><p class="muted">${t('chkIntro')}</p></div>${realCard()}${askCard()}${typeof videosCard==='function'?videosCard():''}<div class="tiles">${y27Btn()}</div>`}
 function doAsk(q,spoken){ASKQ=String(q||'').slice(0,200);ASKA=askAnswer(ASKQ);ASKSTATE='';render(true);
  if(spoken)speak(ASKA.text);const o=$('askOut');if(o&&!spoken)o.scrollIntoView({block:'nearest'})}
 let REC=null;

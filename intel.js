@@ -10,12 +10,17 @@ const INTEL_T={
  brAtt:['Needs attention: {x}.','Vraagt aandacht: {x}.','Demande de l’attention : {x}.'],
  brAtt1:['Needs attention: {x}.','Vraagt aandacht: {x}.','Demande de l’attention : {x}.'],
  brRest:['{n} calm.','{n} rustig.','{n} calmes.'],
+ brCalm:['{n} areas monitored and calm.','{n} domeinen gevolgd en rustig.','{n} domaines suivis et calmes.'],
+ brUnmon:['{n} areas not monitored automatically.','{n} domeinen niet automatisch gevolgd.','{n} domaines non suivis automatiquement.'],
  brAll0:['All areas are calm.','Alle domeinen zijn rustig.','Tous les domaines sont calmes.'],
  brFail:['{n} source not answering: calm is not certain everywhere.','{n} bron antwoordt niet: rustig is niet overal zeker.','{n} source ne répond pas : le calme n’est pas certain partout.'],
  brFailN:['{n} sources not answering: calm is not certain everywhere.','{n} bronnen antwoorden niet: rustig is niet overal zeker.','{n} sources ne répondent pas : le calme n’est pas certain partout.'],
  brGrp:['Areas at a glance','Domeinen in één oogopslag','Les domaines en un coup d’œil'],
  grpCalm:['All calm','Alles rustig','Tout est calme'],
  grpAtt:['{a} of {b} to watch','{a} van {b} opvolgen','{a} sur {b} à suivre'],
+ whyT:['Why this level?','Waarom dit niveau?','Pourquoi ce niveau ?'],
+ whyP:['The level is set by these reports. Other areas can have signals without raising it.','Het niveau wordt door deze meldingen bepaald. Andere domeinen kunnen signalen hebben zonder het niveau te verhogen.','Le niveau est fixé par ces signalements. D’autres domaines peuvent avoir des signaux sans faire monter le niveau.'],
+ whyNone:['This feed does not include the reason for the level yet.','Deze feed bevat de reden voor het niveau nog niet.','Ce flux n’inclut pas encore la raison du niveau.'],
  lifeT:['For daily life:','Voor het dagelijks leven:','Au quotidien :'],
  brTop:['Most important now','Nu het belangrijkst','Le plus important maintenant'],
  brTopNone:['Nothing above calm right now.','Niets boven rustig op dit moment.','Rien au-dessus du calme pour l’instant.'],
@@ -80,6 +85,11 @@ const INTEL_T={
  fSrc:['Source','Bron','Source'], sAny:['Any source','Elke bron','Toute source'], s_OFFICIAL:['Official','Officieel','Officielle'], s_MEASURED:['Measured','Gemeten','Mesurée'], s_MEDIA:['News','Nieuws','Presse'],
  fPer:['Period','Periode','Période'], perAll:['Any time','Altijd','Toute période'], per1:['Last 24 hours','Laatste 24 uur','Dernières 24 heures'], per7:['Last 7 days','Laatste 7 dagen','7 derniers jours'], per30:['Last 30 days','Laatste 30 dagen','30 derniers jours'],
  srchN:['{n} results','{n} resultaten','{n} résultats'], srchN1:['1 result','1 resultaat','1 résultat'],
+ srchEmptyT:['Search the whole record','Zoek in het volledige overzicht','Chercher dans tout l’historique'],
+ srchEmptyP:['Start with a word, a place or a date. Everything Sentinel read is searchable: signals, calm checks, earlier days, news, official documents, past events, fact checks and videos.','Begin met een woord, een plaats of een datum. Alles wat Sentinel las is doorzoekbaar: signalen, rustige controles, eerdere dagen, nieuws, officiële documenten, eerdere gebeurtenissen, factchecks en video’s.','Commencez par un mot, un lieu ou une date. Tout ce que Sentinel a lu est consultable : signaux, contrôles calmes, jours précédents, actualités, documents officiels, événements passés, vérifications et vidéos.'],
+ srchEx1:['power cut Brussels','stroompanne Brussel','panne Bruxelles'],
+ srchEx2:['Ebola','ebola','Ebola'],
+ srchEx3:['cash limit','cashlimiet','limite espèces'],
  srch0:['No result. Try fewer words or another filter.','Geen resultaat. Probeer minder woorden of een andere filter.','Aucun résultat. Essayez moins de mots ou un autre filtre.'],
  srchClear:['Clear search','Wis zoekopdracht','Effacer la recherche'],
  /* saved videos */
@@ -252,23 +262,39 @@ function areaBody(k){const V=view(),{now,chk}=areaRows(V.sigs,!!V.day),live=now[
    ${SALL?`<div id="sList"><div class="field"><label for="sSort">${t('sortBy')}</label><select id="sSort"><option value="lv" ${SSORT==='lv'?'selected':''}>${t('sortLv')}</option><option value="new" ${SSORT==='new'?'selected':''}>${t('sortNew')}</option></select></div>${sorted.slice(a,b).map(s=>intelRow(s)).join('')}${pages>1?`<div class="pager"><button class="btn" id="sPrev" data-spg="-1" ${SPG?'':'disabled'}>${t('prev')}</button><span class="num" aria-live="polite">${t('range',{a:a+1,b,n})}</span><button class="btn" id="sNext" data-spg="1" ${SPG<pages-1?'':'disabled'}>${t('next')}</button></div>`:''}</div>`:''}`:''}</div>`:''}
   ${cc.length?`<details class="more"><summary>${t('chkT',{n:cc.length})}</summary><p class="muted" style="font-size:14px">${t('chkNote')}</p><div>${cc.map(s=>intelRow(s)).join('')}</div></details>`:''}`}
 
+/* ---------- Why this level? ---------- */
+const WHY_N={pandemic:['pandemic','pandemie','pandémie'],shortage:['shortage','schaarste','pénurie'],blackout:['power cut','stroompanne','panne de courant'],cyber:['cyber','cyber','cyber'],war:['war','oorlog','guerre'],money:['money','geld','argent'],general:['general','algemeen','général']};
+const themeName=k=>{const x=WHY_N[k];return x?x[S.lang==='nl'?1:S.lang==='fr'?2:0]:k};
+function whyCard(){if(!LIVE)return '';
+ if(!LIVE.basis||!LIVE.basis.length)return `<details class="more" id="why"><summary>${t('whyT')}</summary><p class="muted" style="font-size:14px">${t('whyNone')}</p></details>`;
+ const rows=LIVE.basis.map(b=>{const hits=LIVE.sigs.filter(s=>b.ids.includes(s.id));const doms=Object.keys(b.domains||{});
+  return `<li><strong>${esc(themeName(b.theme))}</strong>${doms.length?' · '+doms.map(esc).join(', '):''}${hits.length?`<ul>${hits.slice(0,4).map(s=>`<li>${linkOr(s.u,esc(s.t))} <span class="muted" style="font-size:14px">${esc(whenText(s))}</span></li>`).join('')}</ul>`:''}</li>`}).join('');
+ return `<details class="more" id="why"><summary>${t('whyT')}</summary><ul class="why">${rows}</ul><p class="muted" style="font-size:14px">${t('whyP')}</p></details>`}
+
 /* ---------- Today: the situation report over all areas ---------- */
 let BRSHOW=false;
 function briefCard(w){const c=cur(),lv=c.level,{now,chk}=areaRows(),ks=AREAS(),fails=failN();
+ /* No verified feed: never dress the built-in example as the current level. */
+ if(!LIVE)return `<div class="card brief"><span class="lbl" style="color:var(--flare)">${t('report')}</span>
+  <h2>${t('noFeedH')}</h2><p>${t('noFeedP')}</p>
+  <p class="muted" style="font-size:14px">${t('snapshot',{d:SENT.at[S.lang]})}</p>
+  <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn primary" href="https://www.be-alert.be/" target="_blank" rel="noopener">BE-Alert</a><button class="btn" data-go="check">${t('srchBtn')}</button></div></div>`;
  const att=ks.filter(k=>now[k]&&now[k].some(s=>shownLv(s)>0)),lvA=k=>Math.max(...now[k].map(s=>shownLv(s)));
  att.sort((a,b)=>lvA(b)-lvA(a));
  const nRead=ovrinLists(c.sigs).now.length+Object.values(chk).reduce((n,a)=>n+a.length,0);
  const one=att.length&&att.every(k=>lvA(k)===lvA(att[0])),attTxt=one?att.map(catName).join(', ')+' ('+tr(T.lvl)[lvA(att[0])]+')':att.map(k=>catName(k)+' ('+tr(T.lvl)[lvA(k)]+')').join(', ');
- const sum=[LIVE?t('brSum',{n:nRead,a:ks.length}):'',att.length?t(att.length===1?'brAtt1':'brAtt',{x:attTxt})+' '+t('brRest',{n:ks.length-att.length}):t('brAll0'),fails?t(fails===1?'brFail':'brFailN',{n:fails}):''].filter(Boolean).join(' ');
+ const calmN=ks.filter(k=>!att.includes(k)&&known(k)).length,unmon=ks.length-att.length-calmN;
+ const sum=[LIVE?t('brSum',{n:nRead,a:ks.length}):'',att.length?t(att.length===1?'brAtt1':'brAtt',{x:attTxt}):t('brAll0'),calmN?t('brCalm',{n:calmN}):'',unmon?t('brUnmon',{n:unmon}):'',fails?t(fails===1?'brFail':'brFailN',{n:fails}):'',LIVE&&att.length?'':''].filter(Boolean).join(' ');
  const top=ovrinLists(c.sigs).now.filter(s=>shownLv(s)>0).sort((a,b)=>shownLv(b)-shownLv(a)||placeRank(a)-placeRank(b)||(whenOf(b)>whenOf(a)?1:-1)).slice(0,3);
  const u=Math.min(2,Math.max(lv,...att.map(lvA),0)),wk=weakest(),left=wLeft(w);
- const acts=[...(stale()?[esc(t('staleDo'))]:[]),...(lv>0?tr(DO[lv]):[])].slice(0,att.length?1:3);
+ const acts=[...(stale()?[esc(t('staleDo'))]:[]),...(lv>0?tr(DO[lv]):[])];
  const recs=att.slice(0,3).map(k=>{const R=AREC[k];if(!R)return '';const x=acute(now[k])?R.a:R.r,s=ARSRC[x[1]];return `<li><strong>${esc(catName(k))}:</strong> ${esc(tr(x[0]))} <a class="rsrc" href="${esc(s[1])}" target="_blank" rel="noopener">${esc(tr(s[0]))}</a></li>`}).join('');
  const grp=AR.groups.map(g=>{const l=Math.max(-1,...g.a.map(k=>now[k]?Math.max(...now[k].map(s=>shownLv(s))):known(k)?0:-1)),na=g.a.filter(k=>att.includes(k)).length;
   return `<button class="gtile" data-brgrp="${g.k}"><span class="dot" style="background:${l<0?'var(--line)':C3(l)}" aria-hidden="true"></span><span class="stack" style="gap:0;min-width:0"><strong>${esc(tr(g.n))}</strong><span class="muted">${na?t('grpAtt',{a:na,b:g.a.length}):t('grpCalm')}</span></span></button>`}).join('');
  return `<div class="card brief"><span class="lbl" style="color:var(--ovrin)">${t('report')}</span>
   <h2>${stale()?t('lastKnown')+': ':''}${tr(T.lvl)[lv]}. ${tr(T.lvlhint)[lv]}</h2>${liveNote()}
   <p>${esc(sum)}</p>
+  ${whyCard()}
   <div class="gtiles" role="group" aria-label="${t('brGrp')}">${grp}</div>
   <div class="todo" style="--tc:${C3(u)};--bs:${US[u]}"><span class="blink" aria-hidden="true"></span><div class="stack" style="gap:4px;min-width:0"><span class="tl">${t('doNowT')} · ${tr(T.urg)[u]}</span>
    <ul class="recs">${acts.map(a=>`<li>${a}</li>`).join('')}${recs}</ul></div></div>
@@ -277,7 +303,7 @@ function briefCard(w){const c=cur(),lv=c.level,{now,chk}=areaRows(),ks=AREAS(),f
   <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" data-go="sentinel">${t('allSignals')}</button><button class="btn" data-go="search">${t('srchBtn')}</button>${(()=>{const n=vintList().filter(v=>v.dc||v.fc.length).length;return n?`<button class="btn" data-vgo="1">${t('vidBtn',{n})}</button>`:''})()}<button class="linkbtn" data-week="${w}">${t('openWeek')}</button></div></div>`}
 
 /* ---------- advanced search over all intel ---------- */
-const QS={q:'',area:'',lv:0,kind:'',src:'',per:'',pg:0};const QPP=5;
+const QS={q:'',area:'',lv:0,kind:'',src:'',per:'',pg:0};const QPP=20;
 const fold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const ETH_AREA={blackout:'grid',cyber:'cyber',war:'conflict',shortage:'food',money:'money',pandemic:'health',general:'official'};
 function intelIndex(){const out=[],seen=new Set(),add=e=>{const key=e.k+'|'+(e.u||'')+'|'+e.t;if(seen.has(key))return;seen.add(key);out.push(e)};
@@ -302,13 +328,15 @@ function searchHits(){const q=parseQ(QS.q),now=Date.now(),days={1:1,7:7,30:30}[Q
 function hitRow(e){return `<div class="sig"><span class="dot" style="background:${C3(e.lv)}" aria-hidden="true"></span><div class="stack" style="gap:4px;min-width:0">
  ${linkOr(e.u,esc(e.t))}<div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill">${t('k_'+e.k)}</span>${e.a?`<span class="pill">${esc(catName(e.a))}</span>`:''}</div>
  ${e.i?`<p class="intro">${esc(cutWords(e.i,240))}</p>`:''}<span class="muted" style="font-size:14px">${esc(e.wt||t('noDate'))}${linkNote(e.u)?' · '+esc(linkNote(e.u)):''}</span></div></div>`}
-function searchResults(){const hits=searchHits(),n=hits.length,pages=Math.max(1,Math.ceil(n/QPP));QS.pg=Math.max(0,Math.min(QS.pg,pages-1));const a=QS.pg*QPP,b=Math.min(n,a+QPP);
+function searchResults(){const filtered=!!(QS.area||QS.lv||QS.kind||QS.src||QS.per);
+ if(!QS.q&&!filtered)return `<div class="qempty"><p><strong>${t('srchEmptyT')}</strong></p><p class="muted" style="font-size:14px">${t('srchEmptyP')}</p><div class="chips">${['srchEx1','srchEx2','srchEx3'].map(k=>`<button class="btn" data-qset="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div></div>`;
+ const hits=searchHits(),n=hits.length,pages=Math.max(1,Math.ceil(n/QPP));QS.pg=Math.max(0,Math.min(QS.pg,pages-1));const a=QS.pg*QPP,b=Math.min(n,a+QPP);
  return `<p class="num" aria-live="polite" id="qn">${n?(n===1?t('srchN1'):t('srchN',{n})):t('srch0')}</p><div>${hits.slice(a,b).map(hitRow).join('')}</div>
   ${pages>1?`<div class="pager"><button class="btn" id="qPrev" data-qpg="-1" ${QS.pg?'':'disabled'}>${t('prev')}</button><span class="num">${t('range',{a:a+1,b,n})}</span><button class="btn" id="qNext" data-qpg="1" ${QS.pg<pages-1?'':'disabled'}>${t('next')}</button></div>`:''}`}
 const qSel=(k,lbl,opts)=>`<div class="field"><label for="qf-${k}">${t(lbl)}</label><select id="qf-${k}" data-qf="${k}">${opts.map(([v,l])=>`<option value="${v}" ${String(QS[k])===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
 function pageSearch(){const on=[QS.area,QS.lv,QS.kind,QS.src,QS.per].filter(Boolean).length;
  return header()+`<button class="linkbtn kback" data-go="ovrin" id="toToday">${t('toToday')}</button>
- <div class="stack"><h2>${t('srchBtn')}</h2><p class="muted" style="font-size:14px">${t('srchIntro')}</p></div>
+ <div class="stack"><h1>${t('srchBtn')}</h1><p class="muted" style="font-size:14px">${t('srchIntro')}</p></div>
  <div class="card"><div class="field"><label for="q">${t('srchLbl')}</label><div class="row" style="gap:8px;flex-wrap:nowrap"><input type="search" id="q" value="${esc(QS.q)}" placeholder="${esc(t('srchPh'))}" autocomplete="off" enterkeyhint="search" style="flex:1;min-width:0">${QS.q?`<button class="btn" id="qClear" aria-label="${t('srchClear')}">×</button>`:''}</div></div>
   <details class="more"${on?' open':''}><summary>${t('srchFilters')}${on?` (${on})`:''}</summary><div class="qgrid">
    ${qSel('area','fArea',[['',t('fAnyArea')],...AREAS().map(k=>[k,catName(k)])])}
@@ -402,6 +430,7 @@ function beCard(){if(!LIVE)return '';const B=LIVE.be,head=`<span class="lbl">${t
 /* ---------- events ---------- */
 function intelClick(b,d){
  if(d.brgrp){PICKED=true;SGRP=d.brgrp;SCAT='';SPG=0;SALL=false;go('sentinel');const g=$('grp-'+d.brgrp);if(g)g.focus();return true}
+ if(d.qset){QS.q=d.qset;QS.pg=0;render();if($('q'))$('q').focus();return true}
  if(d.qpg){QS.pg+=+d.qpg;qUpdate(d.qpg==='1'?'qNext':'qPrev');return true}
  if(b.id==='qClear'){QS.q='';QS.pg=0;render();if($('q'))$('q').focus();return true}
  if(d.vpg){VPG+=+d.vpg;render();const nb=$(d.vpg==='1'?'vNext':'vPrev');if(nb&&!nb.disabled)nb.focus();else{const o=$(d.vpg==='1'?'vPrev':'vNext');if(o)o.focus()}return true}

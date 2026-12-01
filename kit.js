@@ -140,7 +140,7 @@ function kitHome(){const wk=weakest(),cw=curWeek(),left=wLeft(cw);
  const tiles=KCAT.map(c=>{const on=KS==='all'||KCS[c.id].includes(KS)&&(c.id==='plan'||kShown(c.id).length>0);
   let sub;if(c.id==='plan')sub=t('kSteps',{a:kPlanN()});else{const its=kItems(c.id);sub=t('kOf',{a:its.filter(i=>S.ticks[i.id]).length,b:its.length})}
   return `<button class="ktile${on?'':' dim'}" data-kv="${c.id}" id="kt-${c.id}"><span class="kn">${tr(c.n)}</span><span class="ks">${sub}</span></button>`}).join('');
- return `<div class="stack"><h2>${t('kYour')}</h2>
+ return `<div class="stack"><h1>${t('kYour')}</h1>
   <p><b>${t('kReady',{d:wk.d,x:t(wk.k).toLowerCase()})}</b> <span class="muted">${t('kGoal',{n:kGoal(wk.d)})}</span></p></div>
   ${S.ht?'':`<div class="card"><p>${t('kFirst')}</p><div><button class="btn" data-go="home">${t('kFirstBtn')}</button></div></div>`}
   <div class="khero"><b>${t('kWeek',{x:tr(WTITLE[cw])})}</b>${left.length?`<span>${t('left',{n:left.length,e:wCost(cw)})}</span>`:''}<button class="btn kdark" data-week="${cw}">${t('kShowWeek')}</button></div>
@@ -186,7 +186,7 @@ function kitPlan(){const p=KP(),i=Math.min(3,p.step);let body;
 
 function kitPage(){document.body.classList.toggle('kflow',KV==='plan');const v=KV==='home'?kitHome():KV==='list'?kitList():KV==='plan'?kitPlan():KV==='setup'?setupView():KV==='dos'?dosView():KV==='shop'?shopView():KV==='bkit'?bkitView():KV==='warm'?warmView():KV==='first'?firstView():kitCat(KV);return header()+v}
 function mapStay(lv){lv=Math.max(0,Math.min(3,lv|0));
- return `<div class="krule"><span class="lbl">${t('mStay')}</span><b>${t('kRule')}</b><p>${t('mLv'+lv)}</p><p class="muted">${t('mShelter')}</p><p class="ksrc">${t('mSrc')}</p></div>`}
+ return `<div class="krule"><span class="lbl">${t('mStay')}</span><b>${t('kRule')}</b><p>${stale()?t('lastKnown')+': ':''}${t('mLv'+lv)}</p><p class="muted">${t('mShelter')}</p><p class="ksrc">${t('mSrc')}</p></div>`}
 function kitPrintPlan(){const p=KP(),raw=kPl()?kPl().raw().p:{},pos=k=>{const x=raw[k];return x&&x[0]!=null?` (${x[0].toFixed(3)}, ${x[1].toFixed(3)})`:''};
  const rows=[['kM1',kVal('m1'),pos('m1')],['kM2',kVal('m2'),pos('m2')],['kHost',kVal('host'),pos('host')],['kMe',p.me,''],['kThem',p.them,''],['kPets',p.pets,'']].filter(r=>r[1]||r[2]);
  return `<div class="ph"><h2>${t('kPlanTitle')}</h2>${rows.map(r=>`<p>${t(r[0])}: ${esc(r[1]||'')}${r[2]}</p>`).join('')}<p>${t('kCheckIn')}</p><p>${t('kPlanD4')}</p></div>`}

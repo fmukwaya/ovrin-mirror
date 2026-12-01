@@ -20,7 +20,8 @@
   <h1 id="h-top">Contact</h1>
   <p class="lead">A question, an idea or something that does not work? Write to us.</p>
   <p class="sent" id="sent" role="status">Thank you. Your message was sent.</p>
-  <p class="sent" id="failed" role="status">Your message was not sent. Please check your e-mail address and try again later.</p>
+  <p class="sent" id="failed" role="status">Your message was not sent. This is a fault on our side, not yours. Please try again later.</p>
+  <p class="sent" id="contact-down" role="status" hidden>Contact is not available right now. This is a fault on our side, not yours. Please try again later.</p>
   <!-- Our own receiver: deploy/vercel/api/contact.js (checks, spam trap, limit) passes the message to a private push
        topic; nothing is stored on the site. _gotcha is the hidden spam trap. -->
   <form action="https://ovrin-umber.vercel.app/api/contact" method="POST">
@@ -45,5 +46,6 @@
   </ul></nav>
 </footer>
 </main>
+<script src="contact.js" defer></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
    - Only same-origin GET requests are handled; nothing else is cached or sent anywhere.
    Sources: MDN "Using Service Workers" (secure context; scope = this folder) and "Offline and background
    operation" (Cache API + fetch event), fetched 2026-11-27. */
-const VERSION = 'ovrin-2026-12-01-5';
+const VERSION = 'ovrin-2026-12-02-1';
 const SHELL = ['./', 'index.html', 'editions.js', 'services-data.js', 'escape.js', 'escape-data.js', 'kit.js', 'shop.js', 'buy.js', 'intel.js', 'videos.js', 'video-intel.js',
   'early.js', 'feed.js', 'feed-keys.js', 'setup.js', 'pwa.js', 'sharefile.js', 'plain.js', 'guide.js', 'ovrin-talk.js', 'four.js', 'areas.js', 'app.js', 'manifest.webmanifest', 'fonts/Geist-Variable.woff2', 'fonts/GeistMono-Variable.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];

@@ -179,7 +179,7 @@ function listExits(from){const s=snap(from);if(!s)return[];const bad=blocked(),w
 function replan(){routes=[];exitList=[];pick=0;const m=me();if(!G||!m)return;exitList=listExits(m);if(ST.dest)routes=plan(m,ST.dest)}
 
 /* ---------- the canvas ---------- */
-let cv=null,cx=null,V={x:4.4,y:my(51.1),s:140},W=0,Hh=0,dpr=1,dirty=false,col={},tiles={},tileHost=0,ro=null;
+let cv=null,cx=null,V={x:4.3517,y:my(50.8503),s:170},W=0  /* Brussels, not a Dutch city: the household sets its own town */,Hh=0,dpr=1,dirty=false,col={},tiles={},tileHost=0,ro=null;
 const sx=lon=>(lon-V.x)*V.s+W/2, sy=lat=>(V.y-my(lat))*V.s+Hh/2;
 const px=(x,y)=>[(x-V.x)*V.s+W/2,(V.y-y)*V.s+Hh/2];
 const unpx=(X,Y)=>[unmy(V.y-(Y-Hh/2)/V.s),V.x+(X-W/2)/V.s];
@@ -343,7 +343,7 @@ const CSS=`.em-wrap{position:relative;border-radius:18px;overflow:hidden;border:
 function html(l){lang=Math.max(0,LANGS.indexOf(l));
  const towns=G?G.towns.slice().sort((a,b)=>a.n.localeCompare(b.n)):[];
  return `<style>${CSS}</style><div class="em-page stack" style="gap:16px">
- <div class="stack"><h2>${t('title')}</h2><p class="muted">${t('intro')}</p></div>
+ <div class="stack"><h1>${t('title')}</h1><p class="muted">${t('intro')}</p></div>
  <div class="stack"><p id="em-status" role="status"></p>
   <div class="row"><button class="btn primary" id="em-loc">${t('useLoc')}</button>
   <label class="row" style="gap:8px"><span class="muted">${t('town')}</span><select id="em-town"><option value="">${t('chooseTown')}</option>${towns.map(w=>`<option value="${w.lat},${w.lon}">${esc(w.n)}</option>`).join('')}</select></label></div>
