@@ -424,7 +424,7 @@ function circleCard(){if(!S.share.circle)return'';const help=Object.values(S.pee
 
 /* ---------- rendering ---------- */
 const $=id=>document.getElementById(id);
-/* The Signalwright mark (brand kit Cubes board, same geometry and motions). Sentinel lights one tile, Flare, in its master position.
+/* The brand mark (brand kit Cubes board, same geometry and motions). Sentinel lights one tile, Flare, in its master position.
    Motion only while something happens: assemble in the first seconds after opening, think while the live feed loads, otherwise still.
    Delays are counted from page start, so a re-render continues the motion instead of restarting it. */
 const MARK_T0=Date.now();let MARK_BUSY=false;

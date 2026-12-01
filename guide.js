@@ -46,7 +46,6 @@ const ONB_T={
  onbNot1:en("It is not the government's alert service. For official alerts, also register with {be}."),
  onbNot2:en('One rumour never raises the level: Sentinel needs two independent sources.'),
  onbNot3:en('No ads and no tracking in the app.'),
- onbBrand:en('Ovrin Sentinel is a FrAgentic product. © 2026 FrAgentic.'),
  onbSrc:en('Sources: {yg}, 8 Jun 2026; {eb}, 30 Sep 2024; the full list of sources is in the app.')
 };
 function guideText(){Object.assign(T,GUIDE_T,LEAVE_T,LEAVE2_T,ONB_T)}
@@ -153,8 +152,7 @@ function pageAbout(){
  ${ONB_CARDS.map((c,i)=>`<section class="card onb"${onbLang()}><h2>${t(c[0])}</h2>${onbBody(i)}</section>`).join('')}
  <section class="card onb"${onbLang()}><h2>${t('onbNotH')}</h2><ul class="plain"><li>${t('onbNot1',{be:BE_A})}</li><li>${t('onbNot2')}</li><li>${t('onbNot3')}</li></ul></section>
  ${installAbout()}
- <p class="note"${onbLang()}>${t('onbSrc',{yg:SRC_YG,eb:SRC_EB})}</p>
- <p class="note"${onbLang()}>${t('onbBrand')}</p>`}
+ <p class="note"${onbLang()}>${t('onbSrc',{yg:SRC_YG,eb:SRC_EB})}</p>`}
 const focusEl=el=>{if(el){el.tabIndex=el.tabIndex<0?-1:el.tabIndex;el.focus()}};
 
 /* Is this real? Pure function on the pasted text; returns the key of the answer. Nothing is stored or sent. */

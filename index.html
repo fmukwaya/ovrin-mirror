@@ -14,7 +14,7 @@
 @font-face{font-family:'Geist Mono';src:url('fonts/GeistMono-Variable.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 /* Layout: Ovrin command page first (greeting, four signal tiles, brief), then one page per job
    (Today, Ready, Check, Map) behind a pill tab bar, Settings behind the gear in the header (four.js; the source list
-   in editions.js, map in escape.js). Signalwright: Void ground, one loud tile at a time. */
+   in editions.js, map in escape.js). Brand kit: Void ground, one loud tile at a time. */
 :root{
   color-scheme:dark;
   --ground:#0B0B0F; --surface:#131318; --raised:#1C1C23; --slate:#26262E; --line:#2E2E38;
@@ -59,7 +59,7 @@ p{margin:0}
 /* header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;letter-spacing:-.01em}
-/* Signalwright mark, copied from the brand kit's Cubes board (never redrawn). Sentinel is a product, so it lights one tile: Flare.
+/* Brand mark, copied from the brand kit's Cubes board (never redrawn). Sentinel is a product, so it lights one tile: Flare.
    It moves only while something happens (brand law 9): it assembles when the app opens and thinks while the live feed loads. */
 .vx-wrap{display:flex;align-items:center;justify-content:center;overflow:visible;flex:none}
 .vx{position:relative;transform:rotateX(58deg) rotateZ(45deg);transform-style:preserve-3d}
