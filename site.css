@@ -78,11 +78,13 @@ h3,.item h2{font-size:18px;line-height:1.3;font-weight:600;letter-spacing:-.01em
 .srcl{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:15px;color:var(--link);text-decoration:underline}
 /* Bottom section on every page: the only place the master brand is named (Francis, 1 Dec 2026). */
 /* Compact by Francis's word (1 Dec 2026, "needs to be smaller in size and must take less space"): 14 px fine print,
-   small mark, links in one wrapping row. Text stays at the 14 px floor and links keep 44 px tap height. */
+   small mark, links in one wrapping row. Text stays at the 14 px floor and links keep 44 px tap height.
+   Mark per the Brand Kit session (1 Dec 2026): at least 24 px (37.1 px x .65 = 24.1 px), one tile of clear space, still. */
 .legal{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45;color:var(--text2)}
 .legal h2{font-size:14px;line-height:1.45;font-weight:600;letter-spacing:0;color:var(--text2)}
 .maker{display:flex;align-items:center;gap:8px}
-.legal .vx-wrap{zoom:.5}
+.legal .vx-wrap{zoom:.65}
+.legal .vx,.legal .vx-c{animation:none}
 .legal p{font-size:14px;line-height:1.45;color:var(--text2);margin:0;max-width:none}
 .legal .maker p{font-size:14px;font-weight:600;color:var(--text)}
 .legal nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 16px}
