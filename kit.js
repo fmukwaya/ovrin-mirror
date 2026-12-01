@@ -154,13 +154,14 @@ function kitHome(){const wk=weakest(),cw=curWeek(),left=wLeft(cw);
 
 function kRow(i){const tk=S.ticks[i.id],c=cost(i),how=KHOW[i.id];
  return `<div class="item ${tk?'ticked':''}"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><span class="nm">${tr(i.n)}</span><span class="price">${c?'€'+c:t('free')}</span></div>${deName(i)}
-  ${i.q?`<span class="num" style="color:var(--text)">${i.q()}</span>`:''}<span class="why">${tr(i.y)}</span>
+  ${i.q?`<span class="num" style="color:var(--text)">${i.q()}</span>`:''}<span class="why">${tr(i.y)}</span>${buyLine(i)}
   ${how?`<details class="khow"><summary>${t('kHow')}</summary><ol>${how.map(s=>`<li>${tr(s)}</li>`).join('')}</ol></details>`:''}
   <div class="row"><button class="btn ${tk==='b'?'on':''}" data-tick="${i.id}" data-v="b" aria-pressed="${tk==='b'}">${c?t('bought'):t('doneBtn')}</button>${c?`<button class="btn ${tk==='h'?'on':''}" data-tick="${i.id}" data-v="h" aria-pressed="${tk==='h'}">${t('have')}</button>`:''}</div></div>`}
 
 function kitCat(id){const c=KCAT.find(x=>x.id===id),its=kShown(id),hid=kItems(id).length-its.length,sc=KSC.find(x=>x[0]===KS);
  return `<button class="linkbtn kback" data-kv="home" id="kback">${t('kBack')}</button><h2>${tr(c.n)}</h2>
   ${KS!=='all'?`<span class="lbl">${t('kForX',{x:tr(sc[1])})}</span>`:''}
+  ${id==='light'?lightCards():''}
   ${id==='leave'?`<div class="krule"><b>${t('kRule')}</b><p class="muted">${t('kRuleD')}</p><p class="ksrc">${t('kRuleS')}</p></div>${leaveNowHtml()}${leaveElseHtml()}`:''}
   <div class="card">${its.length?its.map(kRow).join(''):`<p class="muted">${t('kNone')}</p>`}</div>
   ${hid?`<button class="linkbtn" data-ks="all" id="kmore">${t('kMore',{n:hid})}</button>`:''}`}
@@ -175,7 +176,7 @@ function kitPlan(){const p=KP(),i=Math.min(3,p.step);let body;
  if(i===0)body=`<h2>${t('kPlanQ1')}</h2><p class="muted">${t('kPlanD1')}</p>${kField('m1','kM1','kM1p')}${kField('m2','kM2','kM2p')}${kField('host','kHost','kHostp')}<p class="ksrc">${t('kPlanS1')}</p><p class="muted">${t('kOnMap')}</p><div><button class="btn" data-go="map" id="pl-map">${t('kOpenMap')}</button></div>`;
  else if(i===1)body=`<h2>${t('kPlanQ2')}</h2><p class="muted">${t('kPlanD2')}</p>${kField('me','kMe','kName')}${kField('them','kThem','kName')}`;
  else if(i===2)body=`<h2>${t('kPlanQ3')}</h2><p class="muted">${t('kPlanD3')}</p>${kField('pets','kPets','kName')}`;
- else body=`<h2>${t('kPlanQ4')}</h2><p class="muted">${t('kPlanD4')}</p><ol class="kol">${KHOW.bealert.map(s=>`<li>${tr(s)}</li>`).join('')}</ol>`;
+ else body=`<h2>${t('kPlanQ4')}</h2><p class="muted">${t('kPlanD4')}</p><ol class="kol">${KHOW.bealert.map(s=>`<li>${tr(s)}</li>`).join('')}</ol><p><b>${t('sixMonths')}</b></p>`;
  return `<button class="linkbtn kback" data-kv="home" id="kback">${t('kBack')}</button>
   <div class="kdots" role="img" aria-label="${t('kStep',{a:i+1})}">${[0,1,2,3].map(k=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
   ${body}<p class="muted" style="font-size:14px">${t('kDevice')}</p>
@@ -183,7 +184,7 @@ function kitPlan(){const p=KP(),i=Math.min(3,p.step);let body;
    :`<button class="btn primary kwide" data-pdone="1" id="pl-done">${t('kDone')}</button><button class="btn kwide" id="printBtn">${t('kPrintPlan')}</button>`}
   ${i>0?`<button class="linkbtn" data-pstep="-1" id="pl-prev">${t('kPrev')}</button>`:''}</div>`}
 
-function kitPage(){document.body.classList.toggle('kflow',KV==='plan');const v=KV==='home'?kitHome():KV==='list'?kitList():KV==='plan'?kitPlan():KV==='setup'?setupView():KV==='dos'?dosView():KV==='shop'?shopView():kitCat(KV);return header()+v}
+function kitPage(){document.body.classList.toggle('kflow',KV==='plan');const v=KV==='home'?kitHome():KV==='list'?kitList():KV==='plan'?kitPlan():KV==='setup'?setupView():KV==='dos'?dosView():KV==='shop'?shopView():KV==='bkit'?bkitView():KV==='warm'?warmView():KV==='first'?firstView():kitCat(KV);return header()+v}
 function mapStay(lv){lv=Math.max(0,Math.min(3,lv|0));
  return `<div class="krule"><span class="lbl">${t('mStay')}</span><b>${t('kRule')}</b><p>${t('mLv'+lv)}</p><p class="muted">${t('mShelter')}</p><p class="ksrc">${t('mSrc')}</p></div>`}
 function kitPrintPlan(){const p=KP(),raw=kPl()?kPl().raw().p:{},pos=k=>{const x=raw[k];return x&&x[0]!=null?` (${x[0].toFixed(3)}, ${x[1].toFixed(3)})`:''};
@@ -192,7 +193,7 @@ function kitPrintPlan(){const p=KP(),raw=kPl()?kPl().raw().p:{},pos=k=>{const x=
 
 /* ---------- events (called from the main click/change handlers; return true when handled) ---------- */
 function kitClick(b,d){
- if(d.kv){KV=d.kv;render();window.scrollTo(0,0);const f=$(KV==='home'?'kt-'+(kitClick.last||'water'):'kback');if(KV!=='home')kitClick.last=KV;if(f)f.focus();return true}
+ if(d.kv){KV=d.kv;render();window.scrollTo(0,0);const f=$(KV==='home'?'kt-'+(kitClick.last||'water'):'kback');if(KV!=='home'&&!['bkit','warm','first'].includes(KV))kitClick.last=KV;if(f)f.focus();return true}
  if(d.ks){KS=d.ks;render(true);const f=$('ks-'+KS)||$(KV==='home'?'kt-water':'kback');if(f)f.focus();return true}
  if(d.pstep){const p=KP();p.step=Math.max(0,Math.min(3,p.step+ +d.pstep));save();render();window.scrollTo(0,0);const f=$('kback');if(f)f.focus();return true}
  if(d.pdone){const p=KP();p.done=Date.now();p.step=0;save();KV='home';render();const f=$('kt-plan');if(f)f.focus();return true}

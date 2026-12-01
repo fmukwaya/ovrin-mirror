@@ -8,6 +8,8 @@
    - in the shop: a running total, tap a list line to log it, type anything else with its price, undo a removal.
      "Done shopping" marks the logged kit items bought (synced to the family like any tick) and keeps the prices.
    Not merged from Ledger: receipt scan and import, promotions, budgets, the dashboard, voice parsing.
+   1 Dec 2026 (buy.js, the Checklist merge): a shop price Ovrin checked is a fourth price source, after yours and
+   before the kit estimate; winter kit and warmth items added from their pages are kept in S.shop.bk (offer ids).
    Stored in S.shop on this device only: payload() never reads it, so stores and prices are never shared.
    Loaded after kit.js and before app.js; uses the app's T, t(), tr(), esc(), S, save(), render(), $(), ITEMS helpers. */
 
@@ -25,6 +27,8 @@ const SHOP_T={
  shItem1:['1 item','1 artikel','1 article'],shItemN:['{n} items','{n} artikels','{n} articles'],
  shFromHere:['your price at {s}: {n}','jouw prijs bij {s}: {n}','votre prix chez {s} : {n}'],
  shFromOther:['another store: {n}','andere winkel: {n}','autre magasin : {n}'],
+shFromChk:['shop price checked by Ovrin: {n}','winkelprijs nagekeken door Ovrin: {n}','prix en magasin vérifié par Ovrin : {n}'],
+ shChkL:['checked at {s}','nagekeken bij {s}','vérifié chez {s}'],
  shFromEst:['estimated by Ovrin: {n}','geschat door Ovrin: {n}','estimé par Ovrin : {n}'],
  shNone:['{n} without a price, not in this total','{n} zonder prijs, niet in dit totaal','{n} sans prix, hors de ce total'],
  shAdd:['Add to the list','Op de lijst zetten','Ajouter à la liste'],
@@ -84,12 +88,13 @@ const shStr=(x,n)=>String(x==null?'':x).replace(/\s+/g,' ').trim().slice(0,n);
 function shopState(){const o=S.shop&&typeof S.shop==='object'?S.shop:{},ok=x=>x&&typeof x==='object';
  const st=(Array.isArray(o.st)?o.st:[]).filter(x=>ok(x)&&shStr(x.id,24)&&shStr(x.n,40)).slice(0,SH_MAX.st).map(x=>({id:shStr(x.id,24),n:shStr(x.n,40)}));
  const ids=new Set(st.map(x=>x.id)),px={};
- if(ok(o.px))for(const k of Object.keys(o.px).slice(0,500)){if(!/^[kx]:[a-z0-9]{1,24}$/i.test(k)||!ok(o.px[k]))continue;
+ if(ok(o.px))for(const k of Object.keys(o.px).slice(0,500)){if(!/^[kxb]:[a-z0-9]{1,24}$/i.test(k)||!ok(o.px[k]))continue;
   for(const s in o.px[k]){const v=o.px[k][s];if(ids.has(s)&&Array.isArray(v)&&shInt(v[0],0,SH_MAX.c)!=null){(px[k]=px[k]||{})[s]=[shInt(v[0],0,SH_MAX.c),+v[1]||0]}}}
  const ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>ok(x)&&shStr(x.n,60)).slice(0,SH_MAX.ex).map(x=>({id:shStr(x.id,24)||shId(),n:shStr(x.n,60),q:shInt(x.q,1,99)||1}));
- let tr=null;if(ok(o.tr)&&ids.has(o.tr.sid))tr={sid:o.tr.sid,at:+o.tr.at||Date.now(),ln:(Array.isArray(o.tr.ln)?o.tr.ln:[]).filter(ok).slice(0,SH_MAX.ln).map(l=>({id:shStr(l.id,24)||shId(),k:/^[kx]:[a-z0-9]{1,24}$/i.test(l.k||'')?l.k:'',n:shStr(l.n,60)||'?',q:shInt(l.q,1,99)||1,c:l.c==null?null:shInt(l.c,0,SH_MAX.c),dr:!!l.dr}))};
+ let tr=null;if(ok(o.tr)&&ids.has(o.tr.sid))tr={sid:o.tr.sid,at:+o.tr.at||Date.now(),ln:(Array.isArray(o.tr.ln)?o.tr.ln:[]).filter(ok).slice(0,SH_MAX.ln).map(l=>({id:shStr(l.id,24)||shId(),k:/^[kxb]:[a-z0-9]{1,24}$/i.test(l.k||'')?l.k:'',n:shStr(l.n,60)||'?',q:shInt(l.q,1,99)||1,c:l.c==null?null:shInt(l.c,0,SH_MAX.c),dr:!!l.dr}))};
  const h=(Array.isArray(o.h)?o.h:[]).filter(ok).slice(0,SH_MAX.h).map(x=>({d:+x.d||0,s:shStr(x.s,40),c:shInt(x.c,0,SH_MAX.c*SH_MAX.ln)||0,n:shInt(x.n,0,SH_MAX.ln)||0}));
- S.shop={st,cur:ids.has(o.cur)?o.cur:(st[0]?st[0].id:''),px,ex,lim:shInt(o.lim,0,SH_MAX.c)||0,tr,h};return S.shop}
+ const bk=(Array.isArray(o.bk)?o.bk:[]).filter((x,i,a)=>typeof x==='string'&&typeof OFFERS!=='undefined'&&OFFERS[x]&&a.indexOf(x)===i).slice(0,40);
+ S.shop={st,cur:ids.has(o.cur)?o.cur:(st[0]?st[0].id:''),px,ex,lim:shInt(o.lim,0,SH_MAX.c)||0,tr,h,bk};return S.shop}
 
 /* ---------- money: cents in, text out; text in, cents or null out ---------- */
 const SH_LOC={en:'en-IE',nl:'nl-BE',fr:'fr-BE'};
@@ -101,6 +106,7 @@ const shPl=(n,k)=>n===1?t(k+'1'):t(k+'N',{n});
 /* ---------- the list: kit lines still open up to this week (bought or owned ones drop off), then your own ---------- */
 function shLines(){const sh=S.shop,cw=curWeek(),out=[];
  for(const i of allItems())if(i.w<=cw&&!S.ticks[i.id]&&cost(i)>0)out.push({k:'k:'+i.id,n:tr(i.n),q:1,it:i});
+ for(const b of sh.bk||[])if(OFFERS[b])out.push({k:'b:'+b,n:tr(OFFERS[b].n),q:1,bo:b});
  for(const x of sh.ex)out.push({k:'x:'+x.id,n:x.n,q:x.q,ex:x});
  return out}
 /* A line's price at store sid: yours there, else the newest at another store, else Ovrin's kit estimate, else none.
@@ -109,9 +115,11 @@ function shPrice(l,sid){const p=S.shop.px[l.k]||{},m=l.ex?l.q:1;
  if(sid&&p[sid])return{c:p[sid][0]*m,kind:'own',at:p[sid][1]};
  const o=Object.keys(p).map(s=>[s,p[s]]).sort((a,b)=>b[1][1]-a[1][1])[0];
  if(o)return{c:o[1][0]*m,kind:'other',sid:o[0]};
+ const ck=l.bo?{c:OFFERS[l.bo].c,s:OFFERS[l.bo].s}:l.it&&typeof bItemPrice==='function'?bItemPrice(l.it.id):null;
+ if(ck)return{c:ck.c,kind:'chk',shop:ck.s};
  if(l.it)return{c:cost(l.it)*100,kind:'est'};
  return{c:null,kind:'none'}}
-function shEstimate(lines,sid){const e={c:0,own:0,other:0,est:0,none:0};
+function shEstimate(lines,sid){const e={c:0,own:0,other:0,chk:0,est:0,none:0};
  for(const l of lines){const p=shPrice(l,sid);e[p.kind]++;if(p.c!=null)e.c+=p.c}return e}
 const shStoreN=id=>{const s=S.shop.st.find(x=>x.id===id);return s?s.n:''};
 
@@ -128,15 +136,16 @@ function shPriceForm(l,sid){const p=S.shop.px[l.k]||{},v=p[sid]?(p[sid][0]/100).
  return `<form class="shform" data-shf="price" data-k="${esc(l.k)}"><label for="sh-pv">${t('shPriceFor',{x:esc(l.n),s:esc(shStoreN(sid))})} · ${t(l.ex?'shPriceOne':'shPriceLine')}</label>
   <div class="shrow"><input type="text" id="sh-pv" inputmode="decimal" autocomplete="off" placeholder="1,29" value="${esc(v)}" required><button class="btn primary" type="submit">${t('shSave')}</button><button class="btn" type="button" data-shpx="">${t('shCancelEdit')}</button></div></form>`}
 function shPlanRow(l,sid){const p=shPrice(l,sid);
- const tag=p.kind==='other'?t('shOtherL',{s:esc(shStoreN(p.sid))}):'';
+ const tag=p.kind==='other'?t('shOtherL',{s:esc(shStoreN(p.sid))}):p.kind==='chk'?t('shChkL',{s:esc(p.shop)}):'';
  const right=p.c!=null?`<button class="linkbtn shpr" data-shpx="${esc(l.k)}" aria-label="${esc(t('shPriceFor',{x:l.n,s:shStoreN(sid)||'?'}))}">${shEur(p.c)}</button>`
   :`<button class="btn shaddp" data-shpx="${esc(l.k)}" aria-label="${esc(t('shPriceFor',{x:l.n,s:shStoreN(sid)||'?'}))}">${t('shAddPrice')}</button>`;
  return `<div class="item shline"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap;gap:8px"><span class="nm">${esc(l.n)}${l.q>1?` <span class="price">${l.q}×</span>`:''}</span>${right}</div>
-  ${l.it?deName(l.it):''}${tag?`<span><span class="shtag">${tag}</span></span>`:''}
+  ${l.it?deName(l.it):l.bo&&S.de?`<span class="de" lang="de">DE · ${esc(OFFERS[l.bo].de)}</span>`:''}${tag?`<span><span class="shtag">${tag}</span></span>`:''}
   ${SHPRICE===l.k&&sid?shPriceForm(l,sid):''}
+  ${l.bo?`<div><button class="linkbtn" data-shrb="${esc(l.bo)}" aria-label="${esc(t('shRemove',{x:l.n}))}">${esc(t('shRemove',{x:''}).trim())}</button></div>`:''}
   ${l.ex?`<div><button class="linkbtn" data-shrm="${esc(l.ex.id)}" aria-label="${esc(t('shRemove',{x:l.n}))}">${esc(t('shRemove',{x:''}).trim())}</button></div>`:''}</div>`}
 function shPlan(){const sh=S.shop,sid=sh.cur,lines=shLines(),e=shEstimate(lines,sid),sn=shStoreN(sid);
- const parts=[e.own?t('shFromHere',{n:e.own,s:esc(sn)}):'',e.other?t('shFromOther',{n:e.other}):'',e.est?t('shFromEst',{n:e.est}):''].filter(Boolean).join(' · ');
+ const parts=[e.own?t('shFromHere',{n:e.own,s:esc(sn)}):'',e.other?t('shFromOther',{n:e.other}):'',e.chk?t('shFromChk',{n:e.chk}):'',e.est?t('shFromEst',{n:e.est}):''].filter(Boolean).join(' · ');
  const last=sh.h[0];
  return `<div class="shhero"><div class="row between"><button class="kchip shchip" data-shpick="1" id="sh-store" aria-expanded="${SHPICK}">${t('shStore')} ${sn?esc(sn):t('shChoose')}</button><span class="price">${shPl(lines.length,'shLine')}</span></div>
    <span class="lbl">${t('shModePlan')} · ${t('shEst')}</span><b class="shtotal">${shEur(e.c)}</b><p class="shsub"><b>${t('shPriced',{a:lines.length-e.none,b:lines.length})}</b></p>
@@ -193,7 +202,8 @@ function shRestore(u){const tp=shopState().tr;if(!tp||!u)return false;tp.ln.spli
 function shFinish(){const sh=shopState(),tp=sh.tr;if(!tp)return null;let kit=0;const now=Date.now();
  for(const l of tp.ln){if(l.k.startsWith('k:')){const id=l.k.slice(2);if(ITEMS.some(i=>i.id===id)&&S.ticks[id]!=='b'){S.ticks[id]='b';S.tt[id]=now;kit++}}
   if(l.k&&l.c!=null&&!l.dr){const one=l.k.startsWith('x:')?Math.round(l.c/l.q):l.c;(sh.px[l.k]=sh.px[l.k]||{})[tp.sid]=[one,now]}
-  if(l.k.startsWith('x:'))sh.ex=sh.ex.filter(x=>'x:'+x.id!==l.k)}
+  if(l.k.startsWith('x:'))sh.ex=sh.ex.filter(x=>'x:'+x.id!==l.k);
+  if(l.k.startsWith('b:'))sh.bk=sh.bk.filter(b=>'b:'+b!==l.k)}
  const total=tp.ln.reduce((s,l)=>s+(l.c||0),0);sh.h.unshift({d:now,s:shStoreN(tp.sid),c:total,n:tp.ln.length});sh.h=sh.h.slice(0,SH_MAX.h);sh.tr=null;
  return{total,kit}}
 
@@ -206,6 +216,7 @@ function shopClick(b,d){if(KV!=='shop')return false;shopState();const sh=S.shop;
  if(d.shst!==undefined){sh.cur=d.shst;SHPICK=false;save();render();shFocus('sh-store');return true}
  if(d.shpx!==undefined){if(d.shpx&&!sh.cur){SHMSG=t('shPickFirst');SHPICK=true;render();shFocus('sh-sn');return true}SHPRICE=SHPRICE===d.shpx?'':d.shpx;render(true);shFocus(SHPRICE?'sh-pv':'sh-add');return true}
  if(d.shrm){sh.ex=sh.ex.filter(x=>x.id!==d.shrm);save();render();shFocus('sh-add');return true}
+ if(d.shrb){sh.bk=sh.bk.filter(x=>x!==d.shrb);save();render();shFocus('sh-add');return true}
  if(d.shlim){SHLIM=true;render();shFocus('sh-lim');return true}
  if(d.shstart){if(!shStartTrip()){SHMSG=t('shPickFirst');SHPICK=true;render();shFocus('sh-sn');return true}SHMSG='';SHUNDO=null;save();render();window.scrollTo(0,0);shFocus('sh-ln');return true}
  if(d.shtap){const r=shTap(d.shtap);if(r){if(r.c==null){SHEDIT=r.id}SHMSG=r.c!=null?esc(t('shLogged',{x:r.n,e:shEur(r.c)})):'';SHUNDO=null;save();render();shFocus(r.c==null?'sh-ep':'sh-ln')}return true}

@@ -76,7 +76,7 @@ function animalRow(a,i){return `<div class="animal"><select id="a-sp-${i}" data-
    <select id="a-st-${i}" data-a="${i}" data-k="stage" aria-label="${t('adult')}">${['adult','young','senior'].map(o=>`<option value="${o}" ${a.stage===o?'selected':''}>${t(o)}</option>`).join('')}</select>
    <label class="row" style="gap:6px"><input type="checkbox" id="a-nt-${i}" data-a="${i}" data-k="neut" ${a.neut?'checked':''}>${t('neut')}</label>
    <button class="linkbtn" data-rm="${i}">${t('remove')}</button></div>`}
-const q3Due=()=>!S.q3;
+const q3Due=()=>!S.q3&&!!S.onbSeen;  // the three questions wait until the onboarding is done or skipped
 
 /* ---------- German names for shopping items (on by default) ---------- */
 const DE_N={iodine:'Jodtabletten aus der Apotheke',co:'CO-Melder (EN 50291)',bleach:'Chlorbleichlauge (Natriumhypochlorit) ohne Duftstoffe und eine Pipette',jerry:'2 Wasserkanister à 10 L',

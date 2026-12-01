@@ -19,11 +19,6 @@ const GUIDE_T={
  hlBoth:['This week and the last 14 days','Deze week en de laatste 14 dagen','Cette semaine et les 14 derniers jours'],
  hlLine:['Highest: {lvl} on {d}. {x}','Hoogste: {lvl} op {d}. {x}','Le plus haut : {lvl} le {d}. {x}'],
  hlNone:['No earlier days stored yet.','Nog geen eerdere dagen bewaard.','Aucun jour précédent enregistré.'],
- howTitle:['How it works','Zo werkt het','Comment ça marche'],
- how1:['Sentinel watches official sources and shows one level: Calm, Watch, Warning or Critical, with what to do.','Sentinel volgt officiële bronnen en toont één niveau: Rustig, Let op, Waarschuwing of Kritiek, met wat je moet doen.','Sentinel suit des sources officielles et affiche un niveau : Calme, Vigilance, Alerte ou Critique, avec quoi faire.'],
- how2:['Ready: answer the 3 quick questions, then buy a little each week.','Klaar: beantwoord de 3 snelle vragen en koop elke week een beetje.','Prêt : répondez aux 3 questions rapides, puis achetez un peu chaque semaine.'],
- how3:['Share your plan with your household. Nothing leaves this phone unless you share it.','Deel je plan met je huisgenoten. Niets verlaat deze telefoon tenzij je het deelt.','Partagez votre plan avec votre foyer. Rien ne quitte ce téléphone sauf si vous le partagez.'],
- howOk:['Got it','Begrepen','Compris'],
  rlTitle:['Is this real?','Is dit echt?','Est-ce vrai ?'],
  rlIntro:['Paste a warning you received. It is checked on this phone and not stored or sent.','Plak een waarschuwing die je kreeg. Ze wordt op deze telefoon nagekeken, niet bewaard of verstuurd.','Collez un avertissement reçu. Il est vérifié sur ce téléphone, ni gardé ni envoyé.'],
  rlLabel:['Message text, with the sender if you have it','Tekst van het bericht, met de afzender als je die hebt','Texte du message, avec l’expéditeur si vous l’avez'],
@@ -35,7 +30,26 @@ const GUIDE_T={
  rlNo:['Not from Sentinel or BE-Alert. Check before acting: look it up on an official site or in the news first.','Niet van Sentinel of BE-Alert. Controleer voor je handelt: zoek het eerst op een officiële site of in het nieuws op.','Ni Sentinel ni BE-Alert. Vérifiez avant d’agir : cherchez d’abord sur un site officiel ou dans l’actualité.'],
  rlEmpty:['Paste a message first.','Plak eerst een bericht.','Collez d’abord un message.']
 };
-function guideText(){Object.assign(T,GUIDE_T,LEAVE_T,LEAVE2_T)}
+/* Onboarding and "About this app" (the owner 2026-12-01: "a clear introductory onboarding section that is clear, brief,
+   concise and highly self-explanatory"). Text: docs/design/landing-and-onboarding-outline.md, approved by the owner;
+   design: docs/design/landing-and-onboarding-design-plan.md. English only until the owner approves the design: the NL and
+   FR slots hold the English text and the card is marked lang="en" (ONB_DONE) so screen readers read it as English. */
+const ONB_DONE={en:1};
+const en=x=>[x,x,x];
+const ONB_T={
+ onb1h:en('What this is.'), onb1:en('Ovrin Sentinel watches official Belgian and European sources and shows how things stand in one word: Calm, Watch, Warning or Critical.'),
+ onb2h:en('Why it exists.'), onb2:en('In a crisis, rumours move faster than facts. Here you get the facts with their source and time, and help to get ready before you need it.'),
+ onb3h:en('How to use it.'), onb3a:en('Today: the level and the news.'), onb3b:en('Ready: your kit and plan.'), onb3c:en('Check: is it true?'), onb3d:en('Map: stay or go.'),
+ onb4h:en('Your data.'), onb4:en("No account. Your answers stay on this phone. Nothing is sent unless you share it. Voice input, if you use it, goes through your phone's speech service."),
+ onbStart:en('Start: 3 quick questions'), onbNext:en('Next'), onbSkip:en('Skip'), onbAbout:en('About this app'), onbPos:en('{n} of 4'),
+ onbNotH:en('What it is not'),
+ onbNot1:en("It is not the government's alert service. For official alerts, also register with {be}."),
+ onbNot2:en('One rumour never raises the level: Sentinel needs two independent sources.'),
+ onbNot3:en('No ads and no tracking in the app.'),
+ onbBrand:en('Ovrin Sentinel is a Signalwright product.'),
+ onbSrc:en('Sources: {yg}, 8 Jun 2026; {eb}, 30 Sep 2024; the full list of sources is in the app.')
+};
+function guideText(){Object.assign(T,GUIDE_T,LEAVE_T,LEAVE2_T,ONB_T)}
 
 /* Leave at once: the only three cases where official pages say to leave without waiting for the authorities.
    Approved by the owner 27 Nov 18:43 ("Approve the three"; docs/COMPLETE.md D6). Flood and silent official channels are
@@ -104,7 +118,7 @@ const doSrcs=d=>d.s.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noope
 const doRow=d=>`<section class="item" aria-labelledby="do-${DOS.indexOf(d)}"><div class="stack" style="gap:6px"><span class="pill" style="align-self:flex-start">${t(d.k==='dont'?'doDont':'doDo')}</span><h2 class="nm" id="do-${DOS.indexOf(d)}" style="font-size:17px;line-height:1.35;margin:0">${tr(d.n)}</h2><span class="muted" style="font-size:14px">${t('doSrc',{s:doSrcs(d)})}</span></div></section>`;
 function dosCard(){return `<div class="card" id="do-card"><span class="lbl">${t('doTitle')}</span><ul>${DOS.slice(0,3).map(d=>`<li>${tr(d.n)}</li>`).join('')}</ul><div><button class="btn" data-kv="dos" id="kt-dos">${t('doOpen')}</button></div></div>`}
 function dosView(){return `<button class="linkbtn kback" data-kv="home" id="kback">${t('kBack')}</button>
- <div class="stack"><h2>${t('doTitle')}</h2><p>${t('doIntro')}</p></div><div class="card">${DOS.map(doRow).join('')}</div>`}
+ <div class="stack"><h2>${t('doTitle')}</h2><p>${t('doIntro')}</p></div><div class="card">${DOS.map(doRow).join('')}</div>${typeof firstLink==='function'?firstLink():''}`}
 
 /* Highlights from the feed's day archive: the highest day and its top signal, never old data as a warning. */
 function hlOf(days){if(!days.length)return null;const d=[...days].sort((a,b)=>b.max-a.max||(a.d<b.d?1:-1))[0];
@@ -116,10 +130,32 @@ function highlightsCard(){const all=(LIVE&&LIVE.days)||[];if(!LIVE)return '';
   ${(()=>{const a=hlOf(wk),b=hlOf(all),sec=(k,h)=>`<div class="sec"><span class="lbl">${t(k)}</span><p style="overflow-wrap:anywhere">${line(h)}</p></div>`;
    return a&&b&&a.d===b.d?sec('hlBoth',a):sec('hlWeek',a)+sec('hlTwo',b)})()}</div>`}  // the same day twice is shown once (2026-11-29)
 
-/* How it works: shown on the Ovrin home until "Got it" (S.howSeen, this device only). */
-function howCard(){if(S.howSeen)return '';
- return `<div class="card" id="how"><span class="lbl">${t('howTitle')}</span><ol>${['how1','how2','how3'].map(k=>`<li>${t(k)}</li>`).join('')}</ol>
-  <div class="row" style="gap:12px;flex-wrap:wrap"><button class="btn" id="howOk">${t('howOk')}</button></div></div>`}
+/* Onboarding: four short cards on Today, first open only, before the three quick questions (four.js q3Due waits for
+   S.onbSeen). Next and Skip always visible; one card at a time; position is spoken, not drawn. Skip or Start sets
+   S.onbSeen (this device only). The same text, plus "What it is not" and the sources, stays under the gear (pageAbout). */
+let ONB=0;
+const ONB_CARDS=[['onb1h','onb1'],['onb2h','onb2'],['onb3h',['onb3a','onb3b','onb3c','onb3d']],['onb4h','onb4']];
+const ONB_DOT=['var(--ovrin)','var(--flare)','var(--flare)','var(--sky)'];  // the tab-bar colours: Today, Ready, Check, Map
+const onbLang=()=>ONB_DONE[S.lang]?'':' lang="en"';
+function onbBody(i){const b=ONB_CARDS[i][1];
+ return Array.isArray(b)?`<ul>${b.map((k,j)=>`<li><span class="dot" style="background:${ONB_DOT[j]}" aria-hidden="true"></span><span>${t(k)}</span></li>`).join('')}</ul>`:`<p>${t(b)}</p>`}
+function onbCard(){if(S.onbSeen)return '';const i=Math.min(3,ONB);
+ return `<section class="card onb" id="onb" aria-labelledby="onb-h onb-pos"${onbLang()}>
+  <h2 id="onb-h" tabindex="-1">${t(ONB_CARDS[i][0])}</h2><span class="sr" id="onb-pos">${t('onbPos',{n:i+1})}</span>
+  ${onbBody(i)}
+  <div class="row onbrow">${i<3?`<button class="btn" id="onbNext">${t('onbNext')}</button>`:`<button class="btn primary" id="onbStart">${t('onbStart')}</button>`}<button class="linkbtn" id="onbSkip">${t('onbSkip')}</button></div></section>`}
+const BE_A='<a href="https://www.be-alert.be/" target="_blank" rel="noopener">BE-Alert</a>';
+const SRC_YG='<a href="https://yougov.com/articles/54902-emergency-kits-in-belgium-high-awareness-low-action" target="_blank" rel="noopener">YouGov Belgium</a>';
+const SRC_EB='<a href="https://civil-protection-humanitarian-aid.ec.europa.eu/news-stories/news/europeans-believe-they-need-more-information-prepare-emergencies-recent-eurobarometer-survey-shows-2024-09-30_en" target="_blank" rel="noopener">Eurobarometer, European Commission (DG ECHO)</a>';
+function pageAbout(){
+ return header()+`<button class="linkbtn kback" id="aboutBack">‹ ${t('settings')}</button>
+ <div class="stack"${onbLang()}><h1>${t('onbAbout')}</h1></div>
+ ${ONB_CARDS.map((c,i)=>`<section class="card onb"${onbLang()}><h2>${t(c[0])}</h2>${onbBody(i)}</section>`).join('')}
+ <section class="card onb"${onbLang()}><h2>${t('onbNotH')}</h2><ul class="plain"><li>${t('onbNot1',{be:BE_A})}</li><li>${t('onbNot2')}</li><li>${t('onbNot3')}</li></ul></section>
+ ${installAbout()}
+ <p class="note"${onbLang()}>${t('onbSrc',{yg:SRC_YG,eb:SRC_EB})}</p>
+ <p class="note"${onbLang()}>${t('onbBrand')}</p>`}
+const focusEl=el=>{if(el){el.tabIndex=el.tabIndex<0?-1:el.tabIndex;el.focus()}};
 
 /* Is this real? Pure function on the pasted text; returns the key of the answer. Nothing is stored or sent. */
 let REAL='',REALSYS='';
@@ -144,6 +180,10 @@ const downFor=()=>[...DOWN].sort((a,b)=>(b[2]===S.country)-(a[2]===S.country));
 const realText=k=>k==='rlOther'?t('rlOther',{n:alertLink(REALSYS||S.country)}):esc(t(k));
 
 function guideClick(b){
- if(b.id==='howOk'){S.howSeen=1;save();render();const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
+ if(b.id==='onbNext'){ONB=Math.min(3,ONB+1);render();focusEl(document.getElementById('onb-h'));return true}
+ if(b.id==='onbSkip'){S.onbSeen=1;ONB=0;save();render();const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
+ if(b.id==='onbStart'){S.onbSeen=1;ONB=0;save();render();focusEl(document.getElementById('q3c-today'));return true}
+ if(b.id==='aboutGo'){go('about');const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
+ if(b.id==='aboutBack'){go('home');focusEl(document.getElementById('aboutGo'));return true}
  if(b.id==='realGo'){const x=document.getElementById('realTx');REAL=realCheck(x&&x.value);const o=document.getElementById('realOut');if(o)o.innerHTML=realText(REAL);return true}
  return false}

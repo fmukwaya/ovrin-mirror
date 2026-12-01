@@ -40,9 +40,7 @@ const T={
  saved:['Print sheet saved. Open the file and print it.','Afdrukblad opgeslagen. Open het bestand en druk het af.','Feuille d’impression enregistrée. Ouvrez le fichier et imprimez-le.'],
  printFail:['Could not save here. Open this page in a browser and print from there.','Opslaan lukt hier niet. Open deze pagina in een browser en druk daar af.','Enregistrement impossible ici. Ouvrez cette page dans un navigateur et imprimez de là.'],
  printNow:['Print','Afdrukken','Imprimer'],
- allow:['Allow live data','Live data toestaan','Autoriser les données en direct'],
- connectDrive:['Live data comes through Google Drive. Connect it in claude.ai Settings → Connectors.','Live data komt via Google Drive. Verbind het in claude.ai Instellingen → Connectors.','Les données en direct passent par Google Drive. Connectez-le dans claude.ai Paramètres → Connecteurs.'],
- liveOff:['Live data is not available in this view.','Live data is niet beschikbaar in deze weergave.','Les données en direct ne sont pas disponibles dans cette vue.'],
+ openLive:['This copy inside claude.ai shows the built-in example, not live data. For live, signed data with no account or setup, open the app:','Deze kopie in claude.ai toont het ingebouwde voorbeeld, geen live data. Voor live, ondertekende data zonder account of instellingen, open de app:','Cette copie dans claude.ai montre l’exemple intégré, pas les données en direct. Pour des données en direct signées, sans compte ni réglage, ouvrez l’app :'],
  report:['Ovrin · Situation report','Ovrin · Situatierapport','Ovrin · Rapport de situation'],
  repMeta:['{n} signals in {k} areas','{n} signalen in {k} domeinen','{n} signaux dans {k} domaines'], calmAll:['No elevated signals.','Geen verhoogde signalen.','Aucun signal élevé.'],
  moving:['What is moving','Wat beweegt er','Ce qui bouge'], allSignals:['All signals and sources →','Alle signalen en bronnen →','Tous les signaux et sources →'],
@@ -136,18 +134,18 @@ const T={
  emergency:['Emergency: 112 · Info: be-alert.be · crisiscenter.be','Nood: 112 · Info: be-alert.be · crisiscentrum.be','Urgence : 112 · Info : be-alert.be · centredecrise.be'],
  perDay:['per day','per dag','par jour'], reset:['Clear all ticks','Alle vinkjes wissen','Effacer toutes les coches'], sure:['Tap again to clear','Tik nogmaals om te wissen','Touchez encore pour effacer'],
 };
-kitText();shopText();intelText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();Object.assign(T,(window.OVRIN_AREAS||{}).t||{});
+kitText();shopText();buyText();intelText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();Object.assign(T,(window.OVRIN_AREAS||{}).t||{});
 /* ---------- state (stored on this device only) ---------- */
 const DEF={lang:(LANGS.includes((navigator.language||'en').slice(0,2))?(navigator.language||'en').slice(0,2):'en'),name:'',page:'ovrin',ed:'ovrin',
  h:{adults:1,older:0,kids:0,babies:0,flags:{preg:false,rx:false,fridge:false,device:false,mob:false},
     animals:[],
     heat:'gas',cooker:'electric',outdoor:'balcony',storage:'none',nuc:'unknown',car:false},
- ticks:{},tt:{},ht:0,me:'',px:null,country:'',de:true,q3:0,share:{house:'',circle:'',st:'ok',stT:0,rally:''},peers:{house:{},circle:{}}};
+ ticks:{},tt:{},ht:0,me:'',px:null,country:'',de:true,q3:0,onbSeen:0,share:{house:'',circle:'',st:'ok',stT:0,rally:''},peers:{house:{},circle:{}}};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const s=JSON.parse(localStorage.getItem('ovrin-sentinel-v1')||'null'); if(s&&s.h){S=Object.assign(S,s); S.h=Object.assign(JSON.parse(JSON.stringify(DEF.h)),s.h);}}catch(e){}
 S.share=Object.assign({house:'',circle:'',st:'ok',stT:0,rally:''},S.share||{});S.peers={house:(S.peers&&S.peers.house)||{},circle:(S.peers&&S.peers.circle)||{}};
 S.tt=S.tt||{};for(const k in S.ticks)if(!S.tt[k])S.tt[k]=1;
-S.ed='ovrin';S.country=okCountry(S.country);if(typeof S.de!=='boolean')S.de=true;if(S.ht&&!S.q3)S.q3=1;
+S.ed='ovrin';S.country=okCountry(S.country);if(typeof S.de!=='boolean')S.de=true;if(S.ht&&!S.q3)S.q3=1;if(S.howSeen||S.q3)S.onbSeen=1;  // people who already use the app skip the new onboarding (design plan P7)
 const save=()=>{try{localStorage.setItem('ovrin-sentinel-v1',JSON.stringify(S))}catch(e){}syncSoon()};
 const li=()=>LANGS.indexOf(S.lang);
 const t=(k,v)=>{let s=T[k][li()]; if(v) for(const x in v) s=s.split('{'+x+'}').join(v[x]); return s};
@@ -277,8 +275,10 @@ const SENT={level:1,at:{en:'10 Nov 2026, 06:12',nl:'10 nov 2026, 06:12',fr:'10 n
  {lv:1,dom:'economy',g:'B2 · MEASURED',u:'https://fred.stlouisfed.org/series/PWHEAMTUSDM',n:['Wheat +57% and maize +20% in a year','Tarwe +57% en maïs +20% in een jaar','Blé +57 % et maïs +20 % en un an']},
 ]};
 /* ---------- live Sentinel data: Google Drive connector (published page) or live.js (local file) ---------- */
-let LIVE=null,liveErr='',MCP=null,askedOnce=false,triedSearch=false,unsub=null;
-let FILE_ID='1X-xKKrR485GI0CVw33xIjEhnOIX-DfwB';
+let LIVE=null,liveErr='';
+/* Where the live app is published (signed feed, no account). Inside claude.ai the page links here instead of
+   reading a cloud drive: the owner 2026-12-01, "will other users also need to do this??? ... I dont believe it is!!!". */
+const HOSTED=['https://ovrin-umber.vercel.app/'];  // the backup copy's address holds the owner's account name, so the published page names only this one
 const cur=()=>LIVE||SENT;
 const sigT=s=>(S.lang!=='en'&&s[S.lang])||(S.lang!=='en'&&/^News \([\w -]+\): /.test(s.t||'')?s.t.replace(/^News \(([\w -]+)\): /,S.lang==='fr'?'Actualité ($1) : ':'Nieuws ($1): '):'')||s.t||tr(s.n);
 const ageMin=()=>LIVE?Math.round((Date.now()-new Date(LIVE.updated))/6e4):0;
@@ -311,30 +311,11 @@ function setLive(d){if(!d||typeof d.level!=='number'||!Array.isArray(d.sigs)||is
  const px=okPx(d.prices);if(px){S.px=px;PXLIVE=true}
  noteLevel(prevLv,LIVE.level);
  liveErr='';softRender()}
-function parseDrive(res){let p=res&&res.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={fileContent:p}}}
- const m=String((p&&p.fileContent)||'').replace(/\\/g,'').match(/SENTINELHEX([0-9a-f]+)XEH/);if(!m)return null;
- return JSON.parse(new TextDecoder().decode(new Uint8Array(m[1].match(/../g).map(h=>parseInt(h,16)))))}
-function onLiveErr(e){const c=e&&e.code;
- if(['needs_reauth','server_not_connected','selection_required','server_not_found'].includes(c)){liveErr='connect';LIVE=null}
- else if(['approval_required','not_in_manifest','consent_required','blocked_by_policy'].includes(c)){liveErr='allow';LIVE=null}
- else if(['not_granted','capability_disabled','capability_removed'].includes(c)){liveErr='off'}
- render(true)}
-function askLive(){if(!MCP)return;MCP.callTool('Google Drive','read_file_content',{fileId:FILE_ID}).then(r=>setLive(parseDrive(r))).catch(onLiveErr)}
-/* If the feed file was ever recreated its id changes: look it up once by name. */
-function findFile(){if(!MCP||triedSearch)return;triedSearch=true;
- MCP.callTool('Google Drive','search_files',{query:"title contains 'sentinel-feed'",orderBy:'modifiedTime desc',pageSize:1,excludeContentSnippets:true})
-  .then(r=>{let p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p=null}}const f=p&&p.files&&p.files[0];if(f&&f.id&&f.id!==FILE_ID){FILE_ID=f.id;startWatch()}}).catch(()=>{})}
-function startWatch(){if(unsub)unsub();
- unsub=MCP.watchTool('Google Drive','read_file_content',{fileId:FILE_ID},ev=>{
-  if(ev.type==='data'){try{const d=parseDrive(ev.result);if(d)setLive(d);else findFile()}catch(x){}}
-  else if(ev.error&&ev.error.code==='bad_request'&&!askedOnce){askedOnce=true;askLive()}
-  else if(ev.error&&ev.error.code==='tool_error')findFile();
-  else onLiveErr(ev.error)},{refetchInterval:300000})}
 function liveNote(){let s,dot='';
  if(!LIVE)s=t('snapshot',{d:SENT.at[S.lang]});
  else{const age=ageMin(),when=new Date(LIVE.updated).toLocaleString(S.lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   s=age>45?t('liveStale',{d:when,n:dur(age)}):t('liveOk',{d:when});if(S.lang!=='en')s+=' '+t('mt');dot=`<span class="dot" style="background:${age>45?'var(--ignite)':'var(--mint)'}"></span> `}
- const x=liveErr==='connect'?`<p class="muted" style="font-size:14px">${t('connectDrive')}</p>`:liveErr==='allow'?`<div><button class="btn" id="allowLive">${t('allow')}</button></div>`:liveErr==='off'?`<p class="muted" style="font-size:14px">${t('liveOff')}</p>`:liveErr==='refused'?`<p role="status" style="font-size:14px">${t('feedRefused')}</p>`:'';
+ const x=liveErr==='hosted'?`<p class="muted" style="font-size:14px">${t('openLive')} <a href="${HOSTED[0]}" target="_blank" rel="noopener">${HOSTED[0].replace(/^https:\/\/|\/$/g,'')}</a></p>`:liveErr==='refused'?`<p role="status" style="font-size:14px">${t('feedRefused')}</p>`:'';
  return `<p class="muted" style="font-size:14px">${dot}${s}</p>${x}`}
 const DO={
  1:[['Check this week’s basket and tick what you have.','Charge the power banks.','Check the dates on water and tins.'],['Bekijk het mandje van deze week en vink af wat je hebt.','Laad de powerbanks op.','Controleer de data op water en blikken.'],['Regardez le panier de la semaine et cochez ce que vous avez.','Chargez les batteries externes.','Vérifiez les dates de l’eau et des conserves.']],
@@ -457,7 +438,7 @@ function markBusy(on){if(MARK_BUSY===on)return;MARK_BUSY=on;const m=document.que
 function header(){return `<header class="top"><div class="brand">${markHtml(32)}<span>Ovrin</span></div>
  <div class="row" style="gap:6px;flex-wrap:nowrap"><div class="seg" role="group" aria-label="Language">${LANGS.map(l=>`<button id="lang-${l}" aria-pressed="${S.lang===l}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
  <button class="gear" id="hsearch" data-go="search" aria-label="${t('srchBtn')}" ${S.page==='search'?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM15.4 15.4L20 20"/></svg></button>
- <button class="gear" id="gear" data-go="home" aria-label="${t('settings')}" ${S.page==='home'?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div></header>${levelNotice()}`}
+ <button class="gear" id="gear" data-go="home" aria-label="${t('settings')}" ${S.page==='home'||S.page==='about'?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div></header>${levelNotice()}`}
 function chips(){const h=H(),c=[];
  if(h.adults)c.push(t('chipA',{n:h.adults})); if(h.older)c.push(t('chipO',{n:h.older})); if(h.kids)c.push(t('chipK',{n:h.kids})); if(h.babies)c.push(t('chipB',{n:h.babies}));
  for(const a of h.animals)c.push(`${t(a.sp)} ${a.kg} kg`);
@@ -544,8 +525,9 @@ function pageOvrin(){const hr=new Date().getHours(),g=hr<12?'morning':hr<18?'aft
  return header()+`
  <div class="stack"><span class="lbl">${esc(cTitle())} · ${esc(d)}</span><h1>${t(g)}${S.name?', '+esc(S.name):''}.</h1>
  <p class="muted">${left.length?t('sub1',{n:left.length}):t('sub0')}</p>${readBtn()}</div>
- ${howCard()}
+ ${onbCard()}
  ${q3Due()?q3Card('today'):''}
+ ${installCard()}
  ${briefCard(w)}
  ${beCard()}
  ${circleCard()}
@@ -688,7 +670,8 @@ function pageHome(){const h=H();
  ${deCard()}
  ${soundCard()}
  ${shareCard('house')}${shareCard('circle')}
- <details class="card more" id="more-privacy"><summary>${t('privacy')}</summary><div class="lock">${[1,2,3,4].map(n=>{const on=n===1||(n===2&&S.share.house)||(n===3&&S.share.circle);return `<span class="lbl" style="color:${on?'var(--text)':'var(--text3)'}"><span class="dot" style="background:${on?'var(--mint)':'var(--slate)'}"></span> ${t('p'+n)}${n===2||n===3?' · '+t(on?'layerOn':'layerOff'):''}</span><span class="${on?'':'muted'}">${t('p'+n+'d')}</span>`}).join('')}</div></details>`}
+ <details class="card more" id="more-privacy"><summary>${t('privacy')}</summary><div class="lock">${[1,2,3,4].map(n=>{const on=n===1||(n===2&&S.share.house)||(n===3&&S.share.circle);return `<span class="lbl" style="color:${on?'var(--text)':'var(--text3)'}"><span class="dot" style="background:${on?'var(--mint)':'var(--slate)'}"></span> ${t('p'+n)}${n===2||n===3?' · '+t(on?'layerOn':'layerOff'):''}</span><span class="${on?'':'muted'}">${t('p'+n+'d')}</span>`}).join('')}</div></details>
+ <div><button class="btn" id="aboutGo">${t('onbAbout')}</button></div>`}
 
 let sheetW=0;
 function sheet(w){sheetW=w;const its=wItems(w);
@@ -696,7 +679,7 @@ function sheet(w){sheetW=w;const its=wItems(w);
   <div class="row between"><div class="stack" style="gap:4px"><span class="lbl">${t('week')} ${String(w).padStart(2,'0')} · ${wCost(w)?'€'+wCost(w):t('free')}</span><h2 id="sh-t">${tr(WTITLE[w])}</h2></div><button class="btn" id="sh-close">${t('close')}</button></div>
   ${chips()}
   <div>${its.map(i=>{const tk=S.ticks[i.id],c=cost(i);return `<div class="item ${tk?'ticked':''}"><div class="row between" style="align-items:flex-start;flex-wrap:nowrap"><span class="nm">${tr(i.n)}</span><span class="price">${c?'€'+c:t('free')}</span></div>${deName(i)}
-   ${i.q?`<span class="num" style="color:var(--text)">${i.q()}</span>`:''}<span class="why">${tr(i.y)}</span>
+   ${i.q?`<span class="num" style="color:var(--text)">${i.q()}</span>`:''}<span class="why">${tr(i.y)}</span>${buyLine(i)}
    <div class="row"><button class="btn ${tk==='b'?'on':''}" data-tick="${i.id}" data-v="b" data-w="${w}" aria-pressed="${tk==='b'}">${c?t('bought'):t('doneBtn')}</button>${c?`<button class="btn ${tk==='h'?'on':''}" data-tick="${i.id}" data-v="h" data-w="${w}" aria-pressed="${tk==='h'}">${t('have')}</button>`:''}</div></div>`}).join('')}</div>
  </div></div>`;
  $('sh-close').focus()}
@@ -712,7 +695,7 @@ function printDoc(){return '<!doctype html><html lang="'+S.lang+'"><head><meta c
 let DL=null,printMsg='';
 function doPrint(){if(!DL){try{window.print()}catch(x){}return}
  DL.save({filename:'ovrin-sentinel-kit.html',data:printDoc()}).then(()=>{printMsg=t('saved');render(true)}).catch(e=>{if(e&&e.code==='declined')return;printMsg=t('printFail');render(true)})}
-const PAGES={search:pageSearch,ovrin:pageOvrin,sentinel:pageSentinel,y27:page2027,kit:kitPage,check:pageCheck,home:pageHome,map:pageMap};
+const PAGES={search:pageSearch,ovrin:pageOvrin,sentinel:pageSentinel,y27:page2027,kit:kitPage,check:pageCheck,home:pageHome,map:pageMap,about:pageAbout};
 const TABS=['ovrin','kit','check','map'],tabOf=p=>p==='sentinel'||p==='y27'||p==='search'?'ovrin':p;
 const tabName=p=>t({ovrin:'tabToday',kit:'tabReady',check:'tabCheck',map:'map'}[p]);
 function render(keepFocus){
@@ -733,6 +716,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(intelClick(b,d))return;
  if(kitClick(b,d))return;
  if(shopClick(b,d))return;
+ if(buyClick(b,d))return;
  if(earlyClick(b,d))return;
  if(setupClick(b,d))return;
  if(pwaClick(b))return;
@@ -748,8 +732,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(d.cat){PICKED=true;SCAT=d.cat;SPG=0;SALL=false;render();if($('cat-'+d.cat))$('cat-'+d.cat).focus();return}
  if(b.id==='sAll'){SALL=!SALL;SPG=0;render();if($('sAll'))$('sAll').focus();return}
  if(d.spg){SPG+=+d.spg;render();const nb=$(d.spg==='1'?'sNext':'sPrev'),ob=$(d.spg==='1'?'sPrev':'sNext');if(nb&&!nb.disabled)nb.focus();else if(ob)ob.focus();return}
- if(b.id==='allowLive'){askLive();return}
- if(b.id==='refLive'){SDAY='';if(MCP)askLive();else location.reload();render();if($('refLive'))$('refLive').focus();return}
+ if(b.id==='refLive'){SDAY='';location.reload();render();if($('refLive'))$('refLive').focus();return}
  if(d.week){sheet(+d.week);return}
  if(d.tick){S.ticks[d.tick]===d.v?delete S.ticks[d.tick]:S.ticks[d.tick]=d.v;S.tt[d.tick]=Date.now();save();const sc=document.querySelector('.sheet'),y=sc?sc.scrollTop:0;if(d.w===undefined){render(true);const nb=document.querySelector(`[data-tick="${d.tick}"][data-v="${d.v}"]`);if(nb)nb.focus();return}sheet(+d.w);const s2=document.querySelector('.sheet');if(s2)s2.scrollTop=y;const nb=document.querySelector(`[data-tick="${d.tick}"][data-v="${d.v}"]`);if(nb)nb.focus();return}
  if(b.id==='sh-close'){closeSheet();return}
@@ -816,6 +799,6 @@ function loadLive(){const keys=window.OVRIN_FEED_KEYS||[];
   .catch(e=>{busy(false);if(e&&e.reason){liveErr='refused';render(true)}else console.warn('Live feed not loaded:',e&&e.message)})}
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 if(!IN_CLAUDE)loadLive();
-else{window.claude.use('mcp').then(m=>{if(!m)return;MCP=m;startWatch()});window.claude.use('downloads').then(d=>{DL=d});
+else{liveErr='hosted';window.claude.use('downloads').then(d=>{DL=d});
  Promise.all([window.claude.use('db'),window.claude.use('user')]).then(([db,u])=>{if(!db||!u||!CAN)return;u.id().then(id=>{if(!id)return;DB=db;UID=id;watch('house');watch('circle');SIG.house=SIG.circle='';syncSoon()})}).catch(()=>{})}
 const PWA=pwaStart(IN_CLAUDE);

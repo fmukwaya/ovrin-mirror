@@ -13,7 +13,38 @@ const PWA_T={
  sndL:['Sound when the level rises','Geluid als het niveau stijgt','Son quand le niveau monte'],
  sndWhy:['Three short beeps when the level rises to Warning or Critical, only while the app is open on screen (phones silence web pages in the background). Turning it on plays a short test.','Drie korte piepjes als het niveau stijgt naar Waarschuwing of Kritiek, alleen als de app open op je scherm staat (telefoons dempen webpagina’s op de achtergrond). Aanzetten speelt een korte test.','Trois bips courts quand le niveau monte à Alerte ou Critique, seulement si l’app est ouverte à l’écran (les téléphones coupent les pages web en arrière-plan). L’activer joue un court essai.']
 };
-function pwaText(){Object.assign(T,PWA_T)}
+/* Install step (the owner 1 Dec 2026, "Install step now", then "Approve, then build"; text: docs/design/landing-and-onboarding-outline.md
+   section C). Steps from Apple's iPhone User Guide (iOS 27, "Bookmark favorite webpages") and Google Chrome Help ("Use web apps"),
+   both fetched 1 Dec 2026. Shown on Today once the three questions are answered, only in a browser: never inside the installed
+   app or inside claude.ai, and gone for good after Install or Not now (S.instSeen, this device only). "Works offline" is not
+   claimed until it is tested in airplane mode on a real phone. English until the owner approves the design (NL/FR slots hold EN). */
+const INST_EN=x=>[x,x,x];
+const INST_T={
+ instT:INST_EN('Put Ovrin Sentinel on your home screen'),
+ instH:INST_EN('Put it on your phone'),
+ instWhy:INST_EN('It works like an app: an icon on your home screen that opens full screen. No app store and no account.'),
+ instIos:INST_EN('<strong>iPhone:</strong> in Safari, tap the button with three dots (⋯) on the bar that shows the web address; that bar is at the bottom of the screen, or at the top on some phones. Tap Share, then Add to Home Screen. Turn on Open as Web App and tap Add.'),
+ instAnd:INST_EN('<strong>Android:</strong> in Chrome, tap the three dots (⋮) at the top right, next to the web address, then Install.'),
+ instGo:INST_EN('Install'), instNo:INST_EN('Not now')
+};
+function pwaText(){Object.assign(T,PWA_T,INST_T)}
+/* Which phone: iPhone/iPad (iPadOS reports a Mac with touch), Android, or unknown (then both lines). */
+function instOS(){const n=typeof navigator!=='undefined'?navigator:{},u=n.userAgent||'';
+ if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&n.maxTouchPoints>1))return 'ios';if(/Android/.test(u))return 'and';return ''}
+function instAlready(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+let INST_EVT=null;  // Chrome's install offer, kept so the Install button can open it with one tap
+if(typeof window!=='undefined'&&window.addEventListener){
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST_EVT=e;try{if(S.page==='ovrin')render(true)}catch(x){}});
+ window.addEventListener('appinstalled',()=>{INST_EVT=null;try{S.instSeen=1;save()}catch(x){}})}
+const instLang=()=>typeof ONB_DONE!=='undefined'&&ONB_DONE[S.lang]?'':' lang="en"';
+function instLines(os,btn){const l=[];if(os!=='and')l.push(t('instIos'));if(os!=='ios'&&!btn)l.push(t('instAnd'));return l.map(x=>`<p>${x}</p>`).join('')}
+/* Its own claude.ai test: app.js declares IN_CLAUDE only after the first render, so reading it here would stop the page. */
+const instInClaude=()=>{try{return !!(window.claude&&window.claude.use)}catch(e){return false}};
+function installCard(){if(instInClaude()||S.instSeen||!S.q3||instAlready())return '';const os=instOS(),btn=!!INST_EVT&&os!=='ios';
+ return `<section class="card onb" id="inst" aria-labelledby="inst-h"${instLang()}><h2 id="inst-h">${t('instT')}</h2>${instLines(os,btn)}
+  <div class="row onbrow">${btn?`<button class="btn primary" id="instGo">${t('instGo')}</button>`:''}<button class="linkbtn" id="instNo">${t('instNo')}</button></div></section>`}
+/* For About this app: the same steps, both phones, no buttons. */
+function installAbout(){return `<section class="card onb"${instLang()}><h2>${t('instH')}</h2><p>${t('instWhy')}</p><p>${t('instIos')}</p><p>${t('instAnd')}</p></section>`}
 
 /* The level change, kept until the person dismisses it. Only Sentinel's own level is compared. */
 let LVCHG=null;
@@ -31,7 +62,10 @@ function soundCard(){return `<div class="card"><span class="lbl">${t('sndT')}</s
 function levelNotice(){if(!LVCHG)return '';const L=tr(T.lvl);
  return `<div class="card" id="lvchg" role="alert" style="border-color:${SEVC[LVCHG.b]}"><b>${t('lvChange',{a:L[LVCHG.a],b:L[LVCHG.b]})}</b>
   <div class="row"><button class="btn" data-go="sentinel" id="lvchg-go">${t('lvOpen')}</button><button class="btn" id="lvchg-seen">${t('lvSeen')}</button></div></div>`}
-function pwaClick(b){if(b.id==='lvchg-seen'||b.id==='lvchg-go'){LVCHG=null;if(b.id==='lvchg-seen'){render();return true}}return false}
+function pwaClick(b){if(b.id==='lvchg-seen'||b.id==='lvchg-go'){LVCHG=null;if(b.id==='lvchg-seen'){render();return true}}
+ if(b.id==='instGo'&&INST_EVT){const e=INST_EVT;INST_EVT=null;e.prompt();Promise.resolve(e.userChoice).then(c=>{if(c&&c.outcome==='accepted'){S.instSeen=1;save()}render(true)}).catch(()=>render(true));return true}
+ if(b.id==='instNo'){S.instSeen=1;save();render();const f=document.querySelector('h1');if(f){f.tabIndex=-1;f.focus()}return true}
+ return false}
 
 const LIVE_EVERY_MS=5*60*1000;
 function pwaStart(inClaude){
