@@ -46,7 +46,7 @@ const ONB_T={
  onbNot1:en("It is not the government's alert service. For official alerts, also register with {be}."),
  onbNot2:en('One rumour never raises the level: Sentinel needs two independent sources.'),
  onbNot3:en('No ads and no tracking in the app.'),
- onbBrand:en('Ovrin Sentinel is a Signalwright product.'),
+ onbBrand:en('Ovrin Sentinel is a FrAgentic product. © 2026 FrAgentic.'),
  onbSrc:en('Sources: {yg}, 8 Jun 2026; {eb}, 30 Sep 2024; the full list of sources is in the app.')
 };
 function guideText(){Object.assign(T,GUIDE_T,LEAVE_T,LEAVE2_T,ONB_T)}
