@@ -64,10 +64,10 @@ function earlyCard(){
  const health=`<p class="muted" style="font-size:14px" role="status">${E.fail?t('eHealthBad',{d,f:E.fail,n:E.feeds}):t('eHealthOk',{d,n:E.feeds})}</p>`;
  if(!n)return `<div class="card" id="early">${head}${health}<p>${t('eEmpty')}</p></div>`;
  const pages=Math.ceil(n/EPP);EPG=Math.max(0,Math.min(EPG,pages-1));const a=EPG*EPP,b=Math.min(n,a+EPP);
- const list=EALL?E.items.slice(a,b):E.items.slice(0,2);  // two first: keeps the Sentinel page within 6 phone screens (2026-11-29)
+ const list=EALL?E.items.slice(a,b):E.items.slice(0,1);  // the first only, the rest behind the button: no endless scrolling (the owner 1 Dec 2026)
  return `<div class="card" id="early">${head}${health}<div id="eList">${list.map(eRow).join('')}</div>
   ${EALL&&pages>1?`<div class="pager"><button class="btn" data-epg="-1" ${EPG?'':'disabled'}>${t('prev')}</button><span class="num" aria-live="polite">${t('range',{a:a+1,b,n})}</span><button class="btn" data-epg="1" ${EPG<pages-1?'':'disabled'}>${t('next')}</button></div>`:''}
-  ${n>2?`<div><button class="btn" id="eAll" aria-expanded="${EALL}" aria-controls="eList">${EALL?t('eHide'):t('eShow',{n})}</button></div>`:''}</div>`}
+  ${n>1?`<div><button class="btn" id="eAll" aria-expanded="${EALL}" aria-controls="eList">${EALL?t('eHide'):t('eShow',{n})}</button></div>`:''}</div>`}
 
 function earlyClick(b,d){
  if(b.id==='eAll'){EALL=!EALL;EPG=0;render();const x=document.getElementById('eAll');if(x)x.focus();return true}
