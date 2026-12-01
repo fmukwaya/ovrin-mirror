@@ -279,8 +279,8 @@ function briefCard(w){const c=cur(),lv=c.level,{now,chk}=areaRows(),ks=AREAS(),f
   return `<div class="card brief"><span class="lbl" style="color:var(--flare)">${t('report')}</span>
   <h2>${t('noFeedH')}</h2><p>${liveErr==='refused'?t('feedRefused'):t('noFeedP')}</p>
   ${last?`<p class="muted" style="font-size:14px">${t('lastVerified',{d:fmtWhen(last.updated,true)})}</p>`:''}
-  <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" data-retry="1">${t('retry')}</button><a class="btn" href="https://www.be-alert.be/" target="_blank" rel="noopener">BE-Alert</a><button class="btn" data-go="check">${t('srchBtn')}</button></div>
-  <details class="more"><summary>${t('exampleWhat')}</summary><p class="muted" style="font-size:14px">${t('exampleP')}</p></details></div>`}
+  <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" data-retry="1">${t('retry')}</button><button class="btn" data-repair="1">${t('repair')}</button><a class="btn" href="https://www.be-alert.be/" target="_blank" rel="noopener">BE-Alert</a><button class="btn" data-go="check">${t('srchBtn')}</button></div>
+  <details class="more"><summary>${t('whatWrong')}</summary><p class="muted" style="font-size:14px">${t('reasonLbl')}: ${esc(feedReason||'unknown')}. ${t('repairP')}</p><p class="muted" style="font-size:14px">${t('exampleP')}</p></details></div>`}
  const att=ks.filter(k=>now[k]&&now[k].some(s=>shownLv(s)>0)),lvA=k=>Math.max(...now[k].map(s=>shownLv(s)));
  att.sort((a,b)=>lvA(b)-lvA(a));
  const nRead=ovrinLists(c.sigs).now.length+Object.values(chk).reduce((n,a)=>n+a.length,0);
@@ -294,6 +294,8 @@ function briefCard(w){const c=cur(),lv=c.level,{now,chk}=areaRows(),ks=AREAS(),f
  const grp=AR.groups.map(g=>{const l=Math.max(-1,...g.a.map(k=>now[k]?Math.max(...now[k].map(s=>shownLv(s))):known(k)?0:-1)),na=g.a.filter(k=>att.includes(k)).length;
   return `<button class="gtile" data-brgrp="${g.k}"><span class="dot" style="background:${l<0?'var(--line)':C3(l)}" aria-hidden="true"></span><span class="stack" style="gap:0;min-width:0"><strong>${esc(tr(g.n))}</strong><span class="muted">${na?t('grpAtt',{a:na,b:g.a.length}):t('grpCalm')}</span></span></button>`}).join('');
  return `<div class="card brief"><span class="lbl" style="color:var(--ovrin)">${t('report')}</span>
+  ${LIVE.unverified?`<p style="font-size:14px;border-left:2px solid var(--ignite);padding-left:10px">${t('unverifiedP')}</p>`:''}
+  ${LIVE.rolledBack?`<p style="font-size:14px;border-left:2px solid var(--ignite);padding-left:10px">${t('rolledBackP')}</p>`:''}
   <h2>${stale()?t('lastKnown')+': ':''}${tr(T.lvl)[lv]}. ${tr(T.lvlhint)[lv]}</h2>${liveNote()}
   <p>${esc(sum)}</p>
   ${whyCard()}

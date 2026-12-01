@@ -33,6 +33,12 @@ const T={
  agents:['Agents','Agenten','Agents'], guarding:['Sentinel · watching the world and your kit','Sentinel · waakt over de wereld en je pakket','Sentinel · veille sur le monde et votre kit'],
  snapshot:['Snapshot of Sentinel’s report, {d}. This page does not update by itself yet; live alerts reach your phone through ntfy.','Momentopname van Sentinels rapport, {d}. Deze pagina werkt zichzelf nog niet bij; live meldingen komen via ntfy op je telefoon.','Instantané du rapport de Sentinel, {d}. Cette page ne se met pas encore à jour seule ; les alertes en direct arrivent sur votre téléphone via ntfy.'],
  noFeedH:['Unknown — no verified feed','Onbekend — geen geverifieerde feed','Inconnu — aucun flux vérifié'],
+ unverifiedP:['Unverified copy — the signature could not be checked. Do not treat it as official.','Ongeverifieerde kopie — de handtekening kon niet worden gecontroleerd. Behandel dit niet als officieel.','Copie non vérifiée — la signature n’a pas pu être contrôlée. Ne la traitez pas comme officielle.'],
+ rolledBackP:['Last known — this signed feed is older than the last update this device saw.','Laatst bekend — deze ondertekende feed is ouder dan de laatste update die dit toestel zag.','Dernier état connu — ce flux signé est plus ancien que la dernière mise à jour vue par cet appareil.'],
+ repair:['Repair the app','App herstellen','Réparer l’app'],
+ whatWrong:['What went wrong?','Wat ging er mis?','Qu’est-ce qui a échoué ?'],
+ reasonLbl:['Reason','Reden','Raison'],
+ repairP:['Repair clears the offline cache and reloads. Your plan, ticks and settings stay on this phone.','Herstellen wist de offlinecache en herlaadt. Je plan, vinkjes en instellingen blijven op deze telefoon.','La réparation efface le cache hors ligne et recharge. Votre plan, vos cases et vos réglages restent sur ce téléphone.'],
  noFeedP:['The app could not load the signed feed. This is not an all-clear. Check BE-Alert or your phone alerts.','De app kon de ondertekende feed niet laden. Dit is geen alles-veilig. Controleer BE-Alert of je telefoonmeldingen.','L’app n’a pas pu charger le flux signé. Ce n’est pas un feu vert. Vérifiez BE-Alert ou vos alertes téléphone.'],
  lastVerified:['Last verified feed: {d}.','Laatst geverifieerde feed: {d}.','Dernier flux vérifié : {d}.'],
  retry:['Try again','Opnieuw proberen','Réessayer'],
@@ -288,7 +294,7 @@ const SENT={level:1,at:{en:'10 Nov 2026, 06:12',nl:'10 nov 2026, 06:12',fr:'10 n
  {lv:1,dom:'economy',g:'B2 · MEASURED',u:'https://fred.stlouisfed.org/series/PWHEAMTUSDM',n:['Wheat +57% and maize +20% in a year','Tarwe +57% en maïs +20% in een jaar','Blé +57 % et maïs +20 % en un an']},
 ]};
 /* ---------- live Sentinel data: Google Drive connector (published page) or live.js (local file) ---------- */
-let LIVE=null,liveErr='';
+let LIVE=null,liveErr='',UNVERIFIED=false,feedReason='';
 /* Where the live app is published (signed feed, no account). Inside claude.ai the page links here instead of
    reading a cloud drive: the owner 2026-12-01, "will other users also need to do this??? ... I dont believe it is!!!". */
 const HOSTED=['https://ovrin-umber.vercel.app/'];  // the backup copy's address holds the owner's account name, so the published page names only this one
@@ -318,7 +324,7 @@ const okChecks=c=>{c=c&&typeof c==='object'?c:{};return {feeds:(Array.isArray(c.
 const okFailing=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.name==='string').slice(0,30).map(x=>({name:x.name.slice(0,80)}));
 function setLive(d){if(!d||typeof d.level!=='number'||!Array.isArray(d.sigs)||isNaN(new Date(d.updated)))return;
  const prevLv=LIVE?LIVE.level:null;
- LIVE={level:clampLv(d.level),updated:d.updated,count:d.count|0,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').map(s=>({id:String(s.id||''),lv:clampLv(s.lv),dom:String(s.dom||''),t:s.t,nl:typeof s.nl==='string'?s.nl:'',fr:typeof s.fr==='string'?s.fr:'',u:String(s.u||''),code:String(s.code||''),type:String(s.type||''),p:okWhen(s.p),pk:s.pk==='t'?'t':'d',f:okWhen(s.f),b:s.bucket==='macro'||s.bucket==='global_watch'?s.bucket:'',pl:okPlace(s.place),old:s.old_data===true||s.old===1,...okMore(s)})),days:okDays(d.days)};
+ LIVE={level:clampLv(d.level),updated:d.updated,count:d.count|0,unverified:!!d.unverified,rolledBack:!!d.rolledBack,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').map(s=>({id:String(s.id||''),lv:clampLv(s.lv),dom:String(s.dom||''),t:s.t,nl:typeof s.nl==='string'?s.nl:'',fr:typeof s.fr==='string'?s.fr:'',u:String(s.u||''),code:String(s.code||''),type:String(s.type||''),p:okWhen(s.p),pk:s.pk==='t'?'t':'d',f:okWhen(s.f),b:s.bucket==='macro'||s.bucket==='global_watch'?s.bucket:'',pl:okPlace(s.place),old:s.old_data===true||s.old===1,...okMore(s)})),days:okDays(d.days)};
  LIVE.checked=(Array.isArray(d.checked)?d.checked:[]).filter(s=>s&&typeof s.t==='string').slice(0,120).map(s=>Object.assign(okSig(s),{lv:0},okMore(s)));
  LIVE.basis=Array.isArray(d.level_basis)?d.level_basis.filter(b=>b&&typeof b.theme==='string').slice(0,12).map(b=>({theme:String(b.theme).slice(0,40),domains:b.domains&&typeof b.domains==='object'?b.domains:{},ids:Array.isArray(b.ids)?b.ids.filter(x=>typeof x==='string').slice(0,60):[]})):[];
  LIVE.outlook=okOutlook(d.outlook);LIVE.early=okEarly(d.early);LIVE.checks=okChecks(d.checks);LIVE.failing=okFailing(d.failing);LIVE.be=okBe(d.belgium);
@@ -734,6 +740,7 @@ function render(keepFocus){
  if(S.page==='map'&&window.OvrinEscape)window.OvrinEscape.attach(S.lang);
  if(f&&$(f))$(f).focus();
  save()}
+async function repairApp(){try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}location.reload()}
 function go(p){S.page=p;render();window.scrollTo(0,0);const h=document.querySelector('#app h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 
 let resetArmed=0;
@@ -751,7 +758,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(guideClick(b))return;
  if(fourClick(b,d))return;
  if(d.lang){S.lang=d.lang;render();if($('lang-'+d.lang))$('lang-'+d.lang).focus();return}
- if(d.retry){LIVE_TRY=0;liveErr='';loadLive();return}
+ if(d.repair){repairApp();return}
+ if(d.retry){LIVE_TRY=0;liveErr='';feedReason='';loadLive();return}
  if(d.go){go(d.go);return}
  if(d.srcall){SRCOPEN=true;SRCALL=d.srcall==='1';SRCPG=0;render();const nb=$(SRCALL?'srcEvery':'srcMine');if(nb)nb.focus();return}
  if(d.srcpg){SRCOPEN=true;SRCPG+=+d.srcpg;render();const nb=$(d.srcpg==='1'?'srcNext':'srcPrev'),ob=$(d.srcpg==='1'?'srcPrev':'srcNext');if(nb&&!nb.disabled)nb.focus();else if(ob)ob.focus();return}
@@ -811,21 +819,36 @@ if(location.hash==='#dos'){S.page='kit';KV='dos'}
 render();
 /* Live data: inside claude.ai through the viewer's Drive connector; everywhere else (a file, any web server,
    the installed app) from live.js next to this page, so no account, connector or vendor is needed. */
-function loadLiveJs(){busy(true);const s=document.createElement('script');s.src='live.js'+(location.protocol==='file:'?'':'?t='+Date.now());
- s.onload=()=>{busy(false);setLive(window.SENTINEL_LIVE);s.remove()};s.onerror=()=>{busy(false);s.remove()};document.head.appendChild(s)}
+function loadLiveJs(){UNVERIFIED=true;busy(true);const s=document.createElement('script');s.src='live.js'+(location.protocol==='file:'?'':'?t='+Date.now());
+ s.onload=()=>{busy(false);const d=window.SENTINEL_LIVE;if(d){d.unverified=true;setLive(d)}s.remove()};s.onerror=()=>{busy(false);UNVERIFIED=false;s.remove()};document.head.appendChild(s)}
 /* The mark thinks while the feed loads (no-op where the mark is not on the page, as in tests). */
 function busy(on){if(typeof markBusy==='function')markBusy(on)}
-/* Served from a web address with a pinned key: only the signed feed is accepted (live.signed.json, checked in
-   feed.js), so a host or anyone on the way cannot show a false "calm". No fallback to the unsigned file there.
-   A local file, and a plain-http home address where the browser offers no WebCrypto, read live.js as before. */
+/* Served from a web address with a pinned key: only the signed feed is accepted (feed.js). If the feed is
+   older than the last one this device saw, it is still signed: show it as "last known", never as current.
+   If no signed feed can be loaded at all, the unsigned copy is a labelled last resort, never silent. */
 let LIVE_TRY=0;
-function loadLive(){const keys=window.OVRIN_FEED_KEYS||[];
+async function loadLive(){const keys=window.OVRIN_FEED_KEYS||[];
  if(location.protocol==='file:'||!keys.length||!(window.crypto&&crypto.subtle)||!window.ovrinVerifyFeed)return loadLiveJs();
  let nb='';try{nb=localStorage.getItem('ovrin.feed.nb')||''}catch(e){}
- busy(true);fetch('live.signed.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()})
-  .then(env=>ovrinVerifyFeed(env,keys,{notBefore:nb}))
-  .then(d=>{busy(false);LIVE_TRY=0;try{localStorage.setItem('ovrin.feed.nb',d.updated)}catch(e){}setLive(d)})
-  .catch(e=>{busy(false);if(e&&e.reason){liveErr='refused';render(true)}else{console.warn('Live feed not loaded:',e&&e.message);if(LIVE_TRY<2&&typeof setTimeout==='function'){LIVE_TRY++;setTimeout(()=>{if(!LIVE)loadLive()},2500)}}})}
+ busy(true);
+ try{
+  const r=await fetch('live.signed.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok){feedReason='http '+r.status;throw new Error(feedReason)}
+  let env;try{env=await r.json()}catch(e){feedReason='json';throw e}
+  let d;
+  try{d=await ovrinVerifyFeed(env,keys,{notBefore:nb})}
+  catch(e){
+   if(e&&e.reason==='rollback'){d=await ovrinVerifyFeed(env,keys,{notBefore:''});d.rolledBack=true;feedReason='rollback'}
+   else{feedReason=(e&&e.reason)||'signature';throw e}
+  }
+  UNVERIFIED=false;busy(false);LIVE_TRY=0;try{localStorage.setItem('ovrin.feed.nb',d.updated)}catch(e){}setLive(d);
+ }catch(e){
+  busy(false);console.warn('Live feed not loaded:',e&&e.message);
+  if(e&&e.reason){liveErr='refused';render(true);return}
+  if(LIVE_TRY<2&&typeof setTimeout==='function'){LIVE_TRY++;setTimeout(()=>{if(!LIVE)loadLive()},2500);return}
+  if(!liveErr)liveErr='failed';render(true)
+ }
+}
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 if(!IN_CLAUDE)loadLive();
 else{liveErr='hosted';window.claude.use('downloads').then(d=>{DL=d});
