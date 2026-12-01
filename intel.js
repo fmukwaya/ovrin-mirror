@@ -275,10 +275,12 @@ function whyCard(){if(!LIVE)return '';
 let BRSHOW=false;
 function briefCard(w){const c=cur(),lv=c.level,{now,chk}=areaRows(),ks=AREAS(),fails=failN();
  /* No verified feed: never dress the built-in example as the current level. */
- if(!LIVE)return `<div class="card brief"><span class="lbl" style="color:var(--flare)">${t('report')}</span>
-  <h2>${t('noFeedH')}</h2><p>${t('noFeedP')}</p>
-  <p class="muted" style="font-size:14px">${t('snapshot',{d:SENT.at[S.lang]})}</p>
-  <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn primary" href="https://www.be-alert.be/" target="_blank" rel="noopener">BE-Alert</a><button class="btn" data-go="check">${t('srchBtn')}</button></div></div>`;
+ if(!LIVE){const last=lastFeed();
+  return `<div class="card brief"><span class="lbl" style="color:var(--flare)">${t('report')}</span>
+  <h2>${t('noFeedH')}</h2><p>${liveErr==='refused'?t('feedRefused'):t('noFeedP')}</p>
+  ${last?`<p class="muted" style="font-size:14px">${t('lastVerified',{d:fmtWhen(last.updated,true)})}</p>`:''}
+  <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" data-retry="1">${t('retry')}</button><a class="btn" href="https://www.be-alert.be/" target="_blank" rel="noopener">BE-Alert</a><button class="btn" data-go="check">${t('srchBtn')}</button></div>
+  <details class="more"><summary>${t('exampleWhat')}</summary><p class="muted" style="font-size:14px">${t('exampleP')}</p></details></div>`}
  const att=ks.filter(k=>now[k]&&now[k].some(s=>shownLv(s)>0)),lvA=k=>Math.max(...now[k].map(s=>shownLv(s)));
  att.sort((a,b)=>lvA(b)-lvA(a));
  const nRead=ovrinLists(c.sigs).now.length+Object.values(chk).reduce((n,a)=>n+a.length,0);

@@ -33,7 +33,11 @@ const T={
  agents:['Agents','Agenten','Agents'], guarding:['Sentinel · watching the world and your kit','Sentinel · waakt over de wereld en je pakket','Sentinel · veille sur le monde et votre kit'],
  snapshot:['Snapshot of Sentinel’s report, {d}. This page does not update by itself yet; live alerts reach your phone through ntfy.','Momentopname van Sentinels rapport, {d}. Deze pagina werkt zichzelf nog niet bij; live meldingen komen via ntfy op je telefoon.','Instantané du rapport de Sentinel, {d}. Cette page ne se met pas encore à jour seule ; les alertes en direct arrivent sur votre téléphone via ntfy.'],
  noFeedH:['Unknown — no verified feed','Onbekend — geen geverifieerde feed','Inconnu — aucun flux vérifié'],
- noFeedP:['This page is showing example data from 10 Nov 2026, not the current level. Do not act on it. Check BE-Alert or your phone alerts.','Deze pagina toont voorbeeldgegevens van 10 nov 2026, niet het huidige niveau. Handel er niet op. Controleer BE-Alert of je telefoonmeldingen.','Cette page montre des données d’exemple du 10 nov. 2026, pas le niveau actuel. N’agissez pas sur cette base. Vérifiez BE-Alert ou vos alertes téléphone.'],
+ noFeedP:['The app could not load the signed feed. This is not an all-clear. Check BE-Alert or your phone alerts.','De app kon de ondertekende feed niet laden. Dit is geen alles-veilig. Controleer BE-Alert of je telefoonmeldingen.','L’app n’a pas pu charger le flux signé. Ce n’est pas un feu vert. Vérifiez BE-Alert ou vos alertes téléphone.'],
+ lastVerified:['Last verified feed: {d}.','Laatst geverifieerde feed: {d}.','Dernier flux vérifié : {d}.'],
+ retry:['Try again','Opnieuw proberen','Réessayer'],
+ exampleWhat:['Why is there example data?','Waarom zijn er voorbeeldgegevens?','Pourquoi des données d’exemple ?'],
+ exampleP:['The app has a built-in example from 10 Nov 2026 for development. It is never shown as the current level.','De app heeft een ingebouwd voorbeeld van 10 nov 2026 voor ontwikkeling. Het wordt nooit als het huidige niveau getoond.','L’app contient un exemple intégré du 10 nov. 2026 pour le développement. Il n’est jamais affiché comme le niveau actuel.'],
  noFeedTile:['No feed','Geen feed','Aucun flux'],
  liveDelayed:['Last update {d} ({n} ago). The feed is published hourly; the next update is due soon.','Laatste update {d} ({n} geleden). De feed wordt elk uur gepubliceerd; de volgende update volgt binnenkort.','Dernière mise à jour {d} (il y a {n}). Le flux est publié toutes les heures ; la prochaine mise à jour arrive bientôt.'],
  liveOk:['Live from Sentinel. Last scan: {d}.','Live van Sentinel. Laatste scan: {d}.','En direct de Sentinel. Dernier scan : {d}.'],
@@ -320,7 +324,9 @@ function setLive(d){if(!d||typeof d.level!=='number'||!Array.isArray(d.sigs)||is
  LIVE.outlook=okOutlook(d.outlook);LIVE.early=okEarly(d.early);LIVE.checks=okChecks(d.checks);LIVE.failing=okFailing(d.failing);LIVE.be=okBe(d.belgium);
  const px=okPx(d.prices);if(px){S.px=px;PXLIVE=true}
  noteLevel(prevLv,LIVE.level);
+ try{localStorage.setItem('ovrin.feed.last',JSON.stringify({updated:LIVE.updated,level:LIVE.level}))}catch(e){}
  liveErr='';softRender()}
+function lastFeed(){try{const x=JSON.parse(localStorage.getItem('ovrin.feed.last')||'null');return x&&typeof x.updated==='string'?x:null}catch(e){return null}}
 function liveNote(){let s,dot='';
  if(!LIVE)s=t('snapshot',{d:SENT.at[S.lang]});
  else{const age=ageMin(),when=new Date(LIVE.updated).toLocaleString(S.lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -745,6 +751,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(guideClick(b))return;
  if(fourClick(b,d))return;
  if(d.lang){S.lang=d.lang;render();if($('lang-'+d.lang))$('lang-'+d.lang).focus();return}
+ if(d.retry){LIVE_TRY=0;liveErr='';loadLive();return}
  if(d.go){go(d.go);return}
  if(d.srcall){SRCOPEN=true;SRCALL=d.srcall==='1';SRCPG=0;render();const nb=$(SRCALL?'srcEvery':'srcMine');if(nb)nb.focus();return}
  if(d.srcpg){SRCOPEN=true;SRCPG+=+d.srcpg;render();const nb=$(d.srcpg==='1'?'srcNext':'srcPrev'),ob=$(d.srcpg==='1'?'srcPrev':'srcNext');if(nb&&!nb.disabled)nb.focus();else if(ob)ob.focus();return}
@@ -811,13 +818,14 @@ function busy(on){if(typeof markBusy==='function')markBusy(on)}
 /* Served from a web address with a pinned key: only the signed feed is accepted (live.signed.json, checked in
    feed.js), so a host or anyone on the way cannot show a false "calm". No fallback to the unsigned file there.
    A local file, and a plain-http home address where the browser offers no WebCrypto, read live.js as before. */
+let LIVE_TRY=0;
 function loadLive(){const keys=window.OVRIN_FEED_KEYS||[];
  if(location.protocol==='file:'||!keys.length||!(window.crypto&&crypto.subtle)||!window.ovrinVerifyFeed)return loadLiveJs();
  let nb='';try{nb=localStorage.getItem('ovrin.feed.nb')||''}catch(e){}
  busy(true);fetch('live.signed.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()})
   .then(env=>ovrinVerifyFeed(env,keys,{notBefore:nb}))
-  .then(d=>{busy(false);try{localStorage.setItem('ovrin.feed.nb',d.updated)}catch(e){}setLive(d)})
-  .catch(e=>{busy(false);if(e&&e.reason){liveErr='refused';render(true)}else console.warn('Live feed not loaded:',e&&e.message)})}
+  .then(d=>{busy(false);LIVE_TRY=0;try{localStorage.setItem('ovrin.feed.nb',d.updated)}catch(e){}setLive(d)})
+  .catch(e=>{busy(false);if(e&&e.reason){liveErr='refused';render(true)}else{console.warn('Live feed not loaded:',e&&e.message);if(LIVE_TRY<2&&typeof setTimeout==='function'){LIVE_TRY++;setTimeout(()=>{if(!LIVE)loadLive()},2500)}}})}
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 if(!IN_CLAUDE)loadLive();
 else{liveErr='hosted';window.claude.use('downloads').then(d=>{DL=d});
