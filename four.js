@@ -110,7 +110,7 @@ function askCard(){const a=ASKA;
   ${a?`<div id="askOut"><p>${esc(a.text)}</p>${(a.links||[]).filter(l=>/^https:\/\//.test(l.u)).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(' · ')}
    <div style="margin-top:8px"><button class="btn" id="askRead" type="button">${t('readT')}</button></div></div>`:''}
   ${SRX()?`<p class="muted" style="font-size:14px">${t('micNote')}</p>`:''}</div>`}
-function pageCheck(){return header()+`<div class="stack"><h2>${t('tabCheck')}</h2><p class="muted">${t('chkIntro')}</p></div>${realCard()}${askCard()}<div class="tiles">${y27Btn()}</div>`}
+function pageCheck(){return header()+`<div class="stack"><h2>${t('tabCheck')}</h2><p class="muted">${t('chkIntro')}</p></div>${realCard()}${askCard()}${typeof videosCard==='function'?videosCard():''}<div class="tiles">${y27Btn()}</div>`}
 function doAsk(q,spoken){ASKQ=String(q||'').slice(0,200);ASKA=askAnswer(ASKQ);ASKSTATE='';render(true);
  if(spoken)speak(ASKA.text);const o=$('askOut');if(o&&!spoken)o.scrollIntoView({block:'nearest'})}
 let REC=null;

@@ -59,13 +59,18 @@ p{margin:0}
 /* header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;letter-spacing:-.01em}
-.cubes{display:grid;grid-template-columns:repeat(3,7px);gap:3px}
-.cubes i{width:7px;height:7px;border-radius:2px;background:var(--slate);animation:asm .7s cubic-bezier(.16,1,.3,1) both}
-.cubes i:nth-child(1){background:var(--ovrin)} .cubes i:nth-child(4){background:var(--flare)}
-.cubes i:nth-child(2){animation-delay:.05s}.cubes i:nth-child(3){animation-delay:.1s}.cubes i:nth-child(4){animation-delay:.05s}
-.cubes i:nth-child(5){animation-delay:.1s}.cubes i:nth-child(6){animation-delay:.15s}.cubes i:nth-child(7){animation-delay:.1s}
-.cubes i:nth-child(8){animation-delay:.15s}.cubes i:nth-child(9){animation-delay:.2s}
-@keyframes asm{from{transform:translate(-6px,-6px) scale(.3)}to{transform:none}}
+/* Signalwright mark, copied from the brand kit's Cubes board (never redrawn). Sentinel is a product, so it lights one tile: Flare.
+   It moves only while something happens (brand law 9): it assembles when the app opens and thinks while the live feed loads. */
+.vx-wrap{display:flex;align-items:center;justify-content:center;overflow:visible;flex:none}
+.vx{position:relative;transform:rotateX(58deg) rotateZ(45deg);transform-style:preserve-3d}
+.vx-c{position:absolute;transform-style:preserve-3d}
+.vx-c i{position:absolute;inset:0;display:block}
+.vx-c .t{background:var(--c);transform:translateZ(var(--s));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.vx-c .a{background:var(--c);filter:brightness(.6);transform-origin:50% 100%;transform:rotateX(-90deg)}
+.vx-c .b{background:var(--c);filter:brightness(.4);transform-origin:100% 50%;transform:rotateY(90deg)}
+@keyframes vx-think{0%,70%,100%{transform:translateZ(0)}20%{transform:translateZ(var(--lift2))}}
+@keyframes vx-in{0%{transform:translate3d(var(--fx),var(--fy),var(--fz)) rotateZ(var(--fr));opacity:0}60%{opacity:1}100%{transform:translate3d(0,0,0) rotateZ(0);opacity:1}}
+@media (prefers-reduced-motion: reduce){.vx,.vx-c{animation:none!important}}
 .seg{display:flex;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .seg button{border:0;background:transparent;min-width:44px;min-height:44px;padding:6px 11px;border-radius:999px;font:500 14px var(--sans);color:var(--text2)}
 .gear{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text2);padding:0}
@@ -85,6 +90,9 @@ p{margin:0}
 
 .card{border-radius:20px;background:var(--surface);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px}
 .linkbtn{border:0;background:none;padding:0;min-height:44px;min-width:44px;color:var(--link);font-weight:500;font-size:15px;text-align:left}
+a.linkbtn{display:inline-flex;align-items:center}
+.field label{min-height:44px;display:inline-flex;align-items:center}
+.field input[type=checkbox]{width:24px;height:24px;margin:10px}
 .dot{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
 .btn{border:1px solid var(--line);background:var(--raised);border-radius:999px;min-height:44px;padding:9px 16px;font-weight:500;font-size:15px}
 .btn.on{background:var(--mint);color:var(--void);border-color:transparent}
@@ -139,7 +147,7 @@ textarea{background:var(--raised);border:1px solid var(--line);border-radius:10p
 .ktile.dim{opacity:.4}
 .btn.kwide{width:100%;font-weight:600}
 .shhero{background:var(--raised);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px}
-.shtotal{font:600 34px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.shtotal{display:block;font:600 clamp(24px,8vw,34px)/1.1 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .shsub,.shwarn{margin:0;font-size:14px;color:var(--text2)}.shwarn{color:var(--text)}.shwarn::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--flare);border-radius:2px}
 .shbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.shbar i{display:block;height:100%;background:var(--mint)}.shbar.over i{background:var(--flare)}
 .shform{display:flex;flex-direction:column;gap:6px}.shform label{font-size:15px;font-weight:500}
@@ -147,8 +155,23 @@ textarea{background:var(--raised);border:1px solid var(--line);border-radius:10p
 .shopt{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;margin-top:6px;font-size:16px}.shopt[aria-checked=true]{border-color:var(--text);font-weight:600}
 .shpick{display:flex;flex-direction:column;gap:8px}
 .shlog{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 0;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;font-size:16px;color:var(--text)}
+/* Intel layer (intel.js): introductions, area tiles on Today, sourced advice, search filters. */
+.intro{margin:0;font-size:15px;line-height:1.45;color:var(--text2)}
+.gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gtile{display:flex;gap:8px;align-items:flex-start;text-align:left;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--text);font-size:14px;line-height:1.3}
+.gtile strong{font-weight:600;overflow-wrap:break-word}.gtile .muted{font-size:14px}.gtile .dot{margin-top:4px;flex:none}
+.recs{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}.recs li{overflow-wrap:anywhere}
+a.rsrc{font-size:14px;display:inline-flex;align-items:center;min-height:44px;margin:-11px 0}  /* 44 px to tap, little extra height */
+ul.hl{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.qgrid .field{min-width:0}.qgrid select{width:100%;min-width:0}
+input[type=search]{min-height:44px;font-size:16px}
+#beNow .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:16px;gap:2px}#beNow .seg button{border-radius:12px}#beNow .seg button:disabled{opacity:.5}
+@media (min-width:560px){#beNow .seg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#vids .legend{flex-wrap:wrap;white-space:normal;row-gap:4px}  /* four longer labels: wrap instead of pushing the page sideways */
+/* Long store or line names wrap instead of pushing the page sideways. */
+h1,h2,h3,p,.nm,.shsub,.shchip,.shlog>span:first-child,.shopt{overflow-wrap:anywhere;min-width:0}.shlog>span:first-child{flex:1 1 auto}
 .shlog.draft{color:var(--text2)}.shtag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:4px}
-.shaddp{min-height:44px;font-size:15px}.shpr{min-height:44px;font:500 15px var(--mono)}
+.shaddp{min-height:44px;font-size:15px}.shpr{min-height:44px;font:500 15px var(--mono);flex:none;white-space:nowrap}
 .shmsg{margin:0;font-size:15px;min-height:1px}
 .shplus{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font:600 16px/1 var(--mono);margin-right:6px}
 .shhero .kwide{margin-top:8px}
@@ -188,6 +211,9 @@ body.kflow .tabs{display:none}
 .cats.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cats.grid .cat{border-radius:14px;text-align:left;line-height:1.2;padding:8px 10px;min-width:0;overflow-wrap:break-word}
 .cats.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile .tfail{font-size:14px;font-weight:500;color:inherit}.tile .tfail::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--flare);border-radius:2px}
+/* French and Dutch labels are longer: hyphenate them inside the three-column grid instead of overflowing the button. */
+.cats.grid3 .cat{hyphens:auto;-webkit-hyphens:auto;padding:8px}
 .cat[aria-selected="true"],.cat[aria-pressed="true"]{background:var(--text);color:var(--ground);border-color:transparent}
 .cat[aria-selected="true"] .num{color:var(--ground)}
 .sec{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
@@ -197,6 +223,9 @@ body.kflow .tabs{display:none}
 .todo{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent)}
 .todo .blink{width:12px;height:12px;border-radius:50%;flex:none;margin-top:5px;background:var(--tc);box-shadow:0 0 0 0 var(--tc);animation:blink var(--bs) ease-in-out infinite}
 .todo .tl{font:600 14px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--tc)}
+/* Light mode: the level colours are too pale for text (ignite 2.6:1), so the label uses the text colour; the dot keeps the level colour. */
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .todo .tl{color:var(--text)}}
+:root[data-theme="light"] .todo .tl{color:var(--text)}
 @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--tc)}50%{opacity:.25;box-shadow:0 0 0 6px transparent}}
 .legend{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:8px;font-size:14px;color:var(--text2);margin-top:6px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
@@ -267,4 +296,7 @@ details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <script src="ovrin-talk.js" charset="utf-8"></script>
 <script src="four.js" charset="utf-8"></script>
 <script src="areas.js" charset="utf-8"></script>
+<script src="videos.js" charset="utf-8"></script>
+<script src="video-intel.js" charset="utf-8"></script>
+<script src="intel.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>

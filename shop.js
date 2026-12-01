@@ -15,7 +15,7 @@ const SHOP_T={
  shBtn:['Shop: your list, priced per store','Winkelen: je lijst, met prijzen per winkel','Courses : votre liste, avec les prix par magasin'],
  shTitle:['Shop','Winkelen','Courses'],
  shIntro:['What your kit still misses up to this week, plus anything you add. Prices are kept per store, on this phone only.','Wat je pakket tot deze week nog mist, plus wat je zelf toevoegt. Prijzen worden per winkel bewaard, alleen op deze telefoon.','Ce qui manque encore à votre kit jusqu’à cette semaine, plus ce que vous ajoutez. Les prix sont gardés par magasin, sur ce téléphone uniquement.'],
- shStore:['Store','Winkel','Magasin'],
+ shStore:['Store:','Winkel:','Magasin\u00a0:'],
  shChoose:['Choose a store','Kies een winkel','Choisir un magasin'],
  shStoreName:['Store name','Naam van de winkel','Nom du magasin'],
  shStorePh:['For example: corner shop','Bijvoorbeeld: buurtwinkel','Par exemple : épicerie du coin'],
@@ -138,7 +138,7 @@ function shPlanRow(l,sid){const p=shPrice(l,sid);
 function shPlan(){const sh=S.shop,sid=sh.cur,lines=shLines(),e=shEstimate(lines,sid),sn=shStoreN(sid);
  const parts=[e.own?t('shFromHere',{n:e.own,s:esc(sn)}):'',e.other?t('shFromOther',{n:e.other}):'',e.est?t('shFromEst',{n:e.est}):''].filter(Boolean).join(' · ');
  const last=sh.h[0];
- return `<div class="shhero"><div class="row between"><button class="kchip shchip" data-shpick="1" id="sh-store" aria-expanded="${SHPICK}">${t('shStore')}: ${sn?esc(sn):t('shChoose')}</button><span class="price">${shPl(lines.length,'shLine')}</span></div>
+ return `<div class="shhero"><div class="row between"><button class="kchip shchip" data-shpick="1" id="sh-store" aria-expanded="${SHPICK}">${t('shStore')} ${sn?esc(sn):t('shChoose')}</button><span class="price">${shPl(lines.length,'shLine')}</span></div>
    <span class="lbl">${t('shModePlan')} · ${t('shEst')}</span><b class="shtotal">${shEur(e.c)}</b><p class="shsub"><b>${t('shPriced',{a:lines.length-e.none,b:lines.length})}</b></p>
    ${e.none?`<p class="shwarn">${t('shNone',{n:e.none})}</p>`:''}${parts?`<p class="shsub">${parts}</p>`:''}
    ${shLimitLine(e.c,e.none)}<button class="btn primary kwide" data-shstart="1" id="sh-start">${t('shStart')}</button></div>
@@ -158,7 +158,7 @@ function shTrip(){const sh=S.shop,tp=sh.tr,sn=shStoreN(tp.sid),total=tp.ln.reduc
    <div class="shrow"><label for="sh-eq">${t('shQty')}</label><input type="text" id="sh-eq" class="shnum" inputmode="numeric" value="${l.q}"></div>
    <div class="row"><button class="btn" type="button" data-shdel="${esc(l.id)}">${esc(t('shRemove',{x:''}).trim())}</button><button class="btn primary" type="submit">${t('shSave')}</button></div></form>`
   :`<button class="shlog${l.dr?' draft':''}" data-shed="${esc(l.id)}" id="shl-${esc(l.id)}" aria-label="${esc(l.n)}, ${l.c!=null?shEur(l.c):'?'}. ${t('shTapEdit')}"><span>${esc(l.n)}${l.q>1?` <span class="price">${l.q}×</span>`:''}${l.dr?` <span class="shtag">${t('shCheck')}</span>`:''}</span><span class="price">${l.c!=null?shEur(l.c):'?'}</span></button>`;
- return `<div class="shhero"><div class="row between"><span class="shsub">${t('shStore')}: <b>${esc(sn)}</b></span><span class="price">${shPl(tp.ln.length,'shItem')}</span></div>
+ return `<div class="shhero"><div class="row between"><span class="shsub">${t('shStore')} <b>${esc(sn)}</b></span><span class="price">${shPl(tp.ln.length,'shItem')}</span></div>
    <span class="lbl">${t('shModeShop')} · ${t('shTotal')}</span><b class="shtotal" aria-live="polite">${shEur(total)}</b>${shLimitLine(total,0)}</div>
   <form class="shform" data-shf="log"><div class="shrow"><input type="text" id="sh-ln" maxlength="60" autocomplete="off" aria-label="${t('shName')}" placeholder="${esc(t('shName'))}"><input type="text" id="sh-lp" class="shnum" inputmode="decimal" autocomplete="off" aria-label="${t('shPrice')}" placeholder="${esc(t('shPrice'))} €"><button class="btn primary" type="submit">${t('shAddBtn')}</button></div></form>
   ${SHMSG?`<p class="shmsg" role="status">${SHMSG}${SHUNDO?` <button class="linkbtn" data-shundo="1" id="sh-undo">${t('shUndo')}</button>`:''}</p>`:'<p class="shmsg" role="status"></p>'}

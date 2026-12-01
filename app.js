@@ -23,7 +23,7 @@ const T={
  lvlhint:[['Nothing to do.','Check your kit calmly.','Top up water, food, medicines and cash now.','Act now. Follow official instructions.'],
           ['Niets te doen.','Controleer rustig je pakket.','Vul nu water, eten, medicijnen en cash aan.','Handel nu. Volg de officiële instructies.'],
           ['Rien à faire.','Vérifiez calmement votre kit.','Complétez maintenant vos réserves d’eau, de nourriture, de médicaments et d’espèces.','Agissez maintenant. Suivez les consignes officielles.']],
- sentLevel:['Sentinel level','Sentinel-niveau','Niveau Sentinel'], priceOutlook:['Price outlook (measured)','Prijsvooruitzicht (gemeten)','Perspective des prix (mesurée)'], week:['Week','Week','Semaine'], thisWeek:['This week','Deze week','Cette semaine'],
+ sentLevel:['Sentinel level','Sentinel-niveau','Niveau Sentinel'], srcDown:['Sources not answering: {n}','Bronnen zonder antwoord: {n}','Sources sans réponse\u00a0: {n}'], wkT:['Now: news and Sentinel’s scans, last {n} days','Nu: nieuws en scans van Sentinel, laatste {n} dagen','Maintenant : actualité et relevés de Sentinel, {n} derniers jours'], wkAhead:['Warnings and what lies ahead','Waarschuwingen en wat eraan komt','Alertes et ce qui s’annonce'], wkLatest:['Latest','Laatste berichten','Les plus récents'], evAll:['Past events, for background ({n})','Eerdere gebeurtenissen, als achtergrond ({n})','Événements passés, pour le contexte ({n})'], wkNone:['Nothing else for this area in the news or Sentinel’s scans of the last {n} days, beyond what is shown above.','Niets anders voor dit domein in het nieuws of de scans van Sentinel van de laatste {n} dagen, buiten wat hierboven staat.','Rien d’autre pour ce domaine dans l’actualité ou les relevés de Sentinel des {n} derniers jours, en plus de ce qui figure ci-dessus.'], wkMore:['{n} more from these days','Nog {n} uit deze dagen','{n} de plus sur ces jours'], viaGN:['via Google News','via Google News','via Google Actualités'], noLinkFound:['original page not found, no link','originele pagina niet gevonden, geen link','page d’origine introuvable, pas de lien'], msnNoLink:['copy on MSN, no longer online','kopie op MSN, niet meer online','copie sur MSN, plus en ligne'], evOld:['Earlier events: {n}','Eerdere gebeurtenissen: {n}','Événements antérieurs\u00a0: {n}'], priceOutlook:['Price outlook (measured)','Prijsvooruitzicht (gemeten)','Perspective des prix (mesurée)'], week:['Week','Week','Semaine'], thisWeek:['This week','Deze week','Cette semaine'],
  left:['{n} left · about €{e}','nog {n} · ong. €{e}','{n} restants · env. {e} €'], weekDone:['Basket complete','Mandje compleet','Panier complet'],
  autonomy:['Days you can last','Dagen dat je het uithoudt','Jours d’autonomie'], weakest:['weakest: {x}','zwakste: {x}','point faible : {x}'],
  doneItems:['Done','Klaar','Fait'], ofItems:['{a} of {b} items','{a} van {b} items','{a} sur {b} articles'],
@@ -136,7 +136,7 @@ const T={
  emergency:['Emergency: 112 · Info: be-alert.be · crisiscenter.be','Nood: 112 · Info: be-alert.be · crisiscentrum.be','Urgence : 112 · Info : be-alert.be · centredecrise.be'],
  perDay:['per day','per dag','par jour'], reset:['Clear all ticks','Alle vinkjes wissen','Effacer toutes les coches'], sure:['Tap again to clear','Tik nogmaals om te wissen','Touchez encore pour effacer'],
 };
-kitText();shopText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();Object.assign(T,(window.OVRIN_AREAS||{}).t||{});
+kitText();shopText();intelText();earlyText();setupText();pwaText();sharefileText();plainText();guideText();fourText();Object.assign(T,(window.OVRIN_AREAS||{}).t||{});
 /* ---------- state (stored on this device only) ---------- */
 const DEF={lang:(LANGS.includes((navigator.language||'en').slice(0,2))?(navigator.language||'en').slice(0,2):'en'),name:'',page:'ovrin',ed:'ovrin',
  h:{adults:1,older:0,kids:0,babies:0,flags:{preg:false,rx:false,fridge:false,device:false,mob:false},
@@ -280,7 +280,7 @@ const SENT={level:1,at:{en:'10 Nov 2026, 06:12',nl:'10 nov 2026, 06:12',fr:'10 n
 let LIVE=null,liveErr='',MCP=null,askedOnce=false,triedSearch=false,unsub=null;
 let FILE_ID='1X-xKKrR485GI0CVw33xIjEhnOIX-DfwB';
 const cur=()=>LIVE||SENT;
-const sigT=s=>(S.lang!=='en'&&s[S.lang])||s.t||tr(s.n);
+const sigT=s=>(S.lang!=='en'&&s[S.lang])||(S.lang!=='en'&&/^News \([\w -]+\): /.test(s.t||'')?s.t.replace(/^News \(([\w -]+)\): /,S.lang==='fr'?'Actualité ($1) : ':'Nieuws ($1): '):'')||s.t||tr(s.n);
 const ageMin=()=>LIVE?Math.round((Date.now()-new Date(LIVE.updated))/6e4):0;
 const stale=()=>!!LIVE&&ageMin()>45;
 const dur=m=>m<90?m+' min':m<2880?Math.round(m/60)+' h':Math.round(m/1440)+' d';
@@ -288,11 +288,15 @@ const clampLv=x=>Math.max(0,Math.min(3,x|0));
 /* p = when the source published it (pk 't' = date and time, 'd' = date only); f = when Sentinel first saw it. */
 const okWhen=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d(T\d\d:\d\dZ)?$/.test(x)&&!isNaN(new Date(x))?x:'';
 const okSig=s=>({lv:clampLv(s.lv),dom:String(s.dom||''),t:String(s.t||''),nl:typeof s.nl==='string'?s.nl:'',fr:typeof s.fr==='string'?s.fr:'',u:String(s.u||''),code:'',type:String(s.type||''),g:String(s.type||''),p:okWhen(s.p),pk:s.pk==='t'?'t':'d',f:okWhen(s.f),pl:okPlace(s.place),old:s.old_data===true||s.old===1});
-const okDays=a=>Array.isArray(a)?a.filter(d=>d&&/^\d{4}-\d\d-\d\d$/.test(d.d)&&Array.isArray(d.sigs)).slice(0,14).map(d=>({d:d.d,max:clampLv(d.max),n:d.n|0,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').slice(0,20).map(okSig)})):[];
+/* Fields the introduction needs: theme, number of outlets, independent confirmation, copied-text flag. */
+const okMore=s=>({th:/^[a-z_]{1,20}$/.test(s.th||'')?s.th:'',or:Math.max(0,Math.min(999,s.origins|0)),co:s.corroborated===true,cp:Array.isArray(s.flags)&&s.flags.some(f=>/copied/i.test(String(f)))});
+const okDays=a=>Array.isArray(a)?a.filter(d=>d&&/^\d{4}-\d\d-\d\d$/.test(d.d)&&Array.isArray(d.sigs)).slice(0,14).map(d=>({d:d.d,max:clampLv(d.max),n:d.n|0,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').slice(0,45).map(s=>Object.assign(okSig(s),okMore(s))),calm:(Array.isArray(d.calm)?d.calm:[]).filter(s=>s&&typeof s.t==='string').slice(0,120).map(s=>Object.assign(okSig(s),okMore(s),{lv:0}))})):[];
 /* Measured price outlook from Sentinel's report: plain text per language, shown as text only. */
 const okOutlook=o=>o&&typeof o.en==='string'?{en:o.en.slice(0,400),nl:typeof o.nl==='string'?o.nl.slice(0,400):'',fr:typeof o.fr==='string'?o.fr.slice(0,400):''}:null;
 function outlookCard(){const o=LIVE&&LIVE.outlook;if(!o)return '';const txt=(S.lang!=='en'&&o[S.lang])||o.en,pl=outlookPlain(o);
  return `<div class="card"><span class="lbl">${t('priceOutlook')}</span><p>${esc(pl||txt)}</p>${pl?`<details class="more"><summary>${t('olRaw')}</summary><p class="muted" style="font-size:14px">${esc(txt)}</p></details>`:''}</div>`}
+/* How many sources failed the last scan: shown on both level tiles, so a calm level is never a silent all-clear. */
+const failN=()=>LIVE&&Array.isArray(LIVE.failing)?LIVE.failing.length:0;
 /* Fact checks and failing sources from the feed, kept for Ask Ovrin (four.js): plain strings only, links https only, capped. */
 const VERD=['TRUE','FALSE','PARTLY','NOT CONFIRMED'],strs=(a,n,m)=>Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,n).map(x=>x.slice(0,m)):[];
 const okChecks=c=>{c=c&&typeof c==='object'?c:{};return {feeds:(Array.isArray(c.feeds)?c.feeds:[]).slice(0,60).map(f=>({name:String((f&&f.name)||'').slice(0,80)})),
@@ -301,8 +305,9 @@ const okChecks=c=>{c=c&&typeof c==='object'?c:{};return {feeds:(Array.isArray(c.
 const okFailing=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.name==='string').slice(0,30).map(x=>({name:x.name.slice(0,80)}));
 function setLive(d){if(!d||typeof d.level!=='number'||!Array.isArray(d.sigs)||isNaN(new Date(d.updated)))return;
  const prevLv=LIVE?LIVE.level:null;
- LIVE={level:clampLv(d.level),updated:d.updated,count:d.count|0,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').map(s=>({lv:clampLv(s.lv),dom:String(s.dom||''),t:s.t,nl:typeof s.nl==='string'?s.nl:'',fr:typeof s.fr==='string'?s.fr:'',u:String(s.u||''),code:String(s.code||''),type:String(s.type||''),p:okWhen(s.p),pk:s.pk==='t'?'t':'d',f:okWhen(s.f),b:s.bucket==='macro'||s.bucket==='global_watch'?s.bucket:'',pl:okPlace(s.place),old:s.old_data===true||s.old===1})),days:okDays(d.days)};
- LIVE.outlook=okOutlook(d.outlook);LIVE.early=okEarly(d.early);LIVE.checks=okChecks(d.checks);LIVE.failing=okFailing(d.failing);
+ LIVE={level:clampLv(d.level),updated:d.updated,count:d.count|0,sigs:d.sigs.filter(s=>s&&typeof s.t==='string').map(s=>({lv:clampLv(s.lv),dom:String(s.dom||''),t:s.t,nl:typeof s.nl==='string'?s.nl:'',fr:typeof s.fr==='string'?s.fr:'',u:String(s.u||''),code:String(s.code||''),type:String(s.type||''),p:okWhen(s.p),pk:s.pk==='t'?'t':'d',f:okWhen(s.f),b:s.bucket==='macro'||s.bucket==='global_watch'?s.bucket:'',pl:okPlace(s.place),old:s.old_data===true||s.old===1,...okMore(s)})),days:okDays(d.days)};
+ LIVE.checked=(Array.isArray(d.checked)?d.checked:[]).filter(s=>s&&typeof s.t==='string').slice(0,120).map(s=>Object.assign(okSig(s),{lv:0},okMore(s)));
+ LIVE.outlook=okOutlook(d.outlook);LIVE.early=okEarly(d.early);LIVE.checks=okChecks(d.checks);LIVE.failing=okFailing(d.failing);LIVE.be=okBe(d.belgium);
  const px=okPx(d.prices);if(px){S.px=px;PXLIVE=true}
  noteLevel(prevLv,LIVE.level);
  liveErr='';softRender()}
@@ -438,8 +443,20 @@ function circleCard(){if(!S.share.circle)return'';const help=Object.values(S.pee
 
 /* ---------- rendering ---------- */
 const $=id=>document.getElementById(id);
-function header(){return `<header class="top"><div class="brand"><span class="cubes" aria-hidden="true">${'<i></i>'.repeat(9)}</span><span>Ovrin</span></div>
+/* The Signalwright mark (brand kit Cubes board, same geometry and motions). Sentinel lights one tile, Flare, in its master position.
+   Motion only while something happens: assemble in the first seconds after opening, think while the live feed loads, otherwise still.
+   Delays are counted from page start, so a re-render continues the motion instead of restarting it. */
+const MARK_T0=Date.now();let MARK_BUSY=false;
+function markHtml(size){const s=size/4.6,g=s*.28,G=s*3+g*2,px=v=>v.toFixed(1)+'px',el=(Date.now()-MARK_T0)/1000,corner=[[-1,-1],[1,-1],[1,1],[-1,1]];
+ const into=el<1.3+8*.07+.1;let h='';
+ for(let i=0;i<9;i++){const r=Math.floor(i/3),q=i%3,k=corner[i%4];
+  const an=into?`vx-in 1.3s cubic-bezier(.16,1,.3,1) ${(i*.07-el).toFixed(2)}s backwards`:MARK_BUSY?`vx-think 2.2s cubic-bezier(.3,.7,.3,1) ${([0,5,2,7,4,1,6,3,8][i]*.24-el%2.2).toFixed(2)}s infinite`:'none';
+  h+=`<div class="vx-c" style="left:${px(q*(s+g))};top:${px(r*(s+g))};width:${px(s)};height:${px(s)};--s:${px(s)};--c:${i===3?'var(--flare)':'var(--slate)'};--lift2:${px(s*.9)};--fx:${px(k[0]*size*1.4)};--fy:${px(k[1]*size*1.4)};--fz:${px(size*(1+(i%3)*.5))};--fr:${k[0]*180}deg;animation:${an}"><i class="b"></i><i class="a"></i><i class="t"></i></div>`}
+ return `<span class="vx-wrap" aria-hidden="true" style="width:${size}px;height:${Math.round(size*.86)}px"><span class="vx" style="width:${px(G)};height:${px(G)};display:block">${h}</span></span>`}
+function markBusy(on){if(MARK_BUSY===on)return;MARK_BUSY=on;const m=document.querySelector('.brand .vx-wrap');if(m)m.outerHTML=markHtml(32)}
+function header(){return `<header class="top"><div class="brand">${markHtml(32)}<span>Ovrin</span></div>
  <div class="row" style="gap:6px;flex-wrap:nowrap"><div class="seg" role="group" aria-label="Language">${LANGS.map(l=>`<button id="lang-${l}" aria-pressed="${S.lang===l}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
+ <button class="gear" id="hsearch" data-go="search" aria-label="${t('srchBtn')}" ${S.page==='search'?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM15.4 15.4L20 20"/></svg></button>
  <button class="gear" id="gear" data-go="home" aria-label="${t('settings')}" ${S.page==='home'?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div></header>${levelNotice()}`}
 function chips(){const h=H(),c=[];
  if(h.adults)c.push(t('chipA',{n:h.adults})); if(h.older)c.push(t('chipO',{n:h.older})); if(h.kids)c.push(t('chipK',{n:h.kids})); if(h.babies)c.push(t('chipB',{n:h.babies}));
@@ -464,7 +481,9 @@ const DOMS={
 };
 const AR=window.OVRIN_AREAS||{groups:[],doms:{},from:[],kw:[],t:{},ev:{},watch:{}},WATCHED=Object.keys(DOMS);Object.assign(DOMS,AR.doms);
 /* A signal's area: Sentinel's own, unless a news, cyber, security or media headline names one of the new areas (areas.js). */
-const areaOf=s=>{const d=DOMS[s.dom]?s.dom:'news';if(!AR.from.includes(s.dom||''))return d;const h=[s.t,s.nl,s.fr].join(' ');for(const [k,re] of AR.kw)if(re.test(h))return k;return d};
+const areaOf=s=>{const d=DOMS[s.dom]?s.dom:'news';if(!AR.from.includes(s.dom||''))return d;const h=[s.t,s.nl,s.fr].join(' ');for(const [k,re] of AR.kw)if(re.test(h))return k;return d==='news'&&TH_AREA[s.th]?TH_AREA[s.th]:d};
+/* A news headline with no area word goes to the area of Sentinel's own theme (power cut news to Power grid). */
+const TH_AREA={blackout:'grid',cyber:'cyber',pandemic:'health',war:'conflict',shortage:'food',radiation:'radiation',disaster:'disaster'};
 function reportCard(w){const c=cur(),lv=c.level,by={};
  for(const s of c.sigs){const k=s.dom||'other',b=by[k]||(by[k]={lv:0,n:0,top:null}),l=shownLv(s);b.n++;if(!b.top||l>b.lv||(l===b.lv&&isOld(b.top,Date.now())&&!isOld(s,Date.now()))){b.lv=Math.max(b.lv,l);b.top=s}}
  const doms=Object.keys(by).sort((a,b)=>by[b].lv-by[a].lv||by[b].n-by[a].n),total=c.count||c.sigs.length;
@@ -527,10 +546,11 @@ function pageOvrin(){const hr=new Date().getHours(),g=hr<12?'morning':hr<18?'aft
  <p class="muted">${left.length?t('sub1',{n:left.length}):t('sub0')}</p>${readBtn()}</div>
  ${howCard()}
  ${q3Due()?q3Card('today'):''}
- ${reportCard(w)}
+ ${briefCard(w)}
+ ${beCard()}
  ${circleCard()}
  <div class="tiles">
-  <button class="tile sev${lv}" data-go="sentinel"><span class="k">${t('sentLevel')}</span><span class="v">${tr(T.lvl)[lv]}</span></button>
+  <button class="tile sev${lv}" data-go="sentinel"><span class="k">${t('sentLevel')}</span><span class="v">${tr(T.lvl)[lv]}</span>${failN()?`<span class="tfail">${t('srcDown',{n:failN()})}</span>`:''}</button>
   <button class="tile ${left.length?'t-flare':'t-mint'}" data-week="${w}"><span class="k">${t('week')} ${String(w).padStart(2,'0')}</span><span class="v">${left.length?t('left',{n:left.length,e:wCost(w)}):t('weekDone')}</span></button>
   <button class="tile neutral" data-go="kit"><span class="k">${t('autonomy')}</span><span class="v">${kitKnown()?t('days',{n:wk.d})+' · '+t('weakest',{x:t(wk.k).toLowerCase()}):t('kitAskTile')}</span></button>
   <button class="tile ${dn?'t-mint':'neutral'}" data-go="${kitKnown()?'kit':'home'}"><span class="k">${t('doneItems')}</span><span class="v">${kitKnown()?t('ofItems',{a:dn,b:all.length}):t('kitAskBtn')}</span></button>
@@ -567,11 +587,38 @@ const isStrong=s=>/OFFICIAL|MEASURED/i.test(s.g||s.type||'');
 const sigRow=s=>{const lv=shownLv(s),fl=foreign(s),g=gradeText(s),old=isOld(s);
  return `<div class="sig"><span class="dot" style="background:${SEVC[lv]}"></span><div class="stack" style="gap:4px;min-width:0"><a href="${/^https?:\/\//.test(s.u)?esc(s.u):'#'}" target="_blank" rel="noopener" style="overflow-wrap:anywhere"${fl?` lang="${fl}"`:''}>${esc(plainTitle(s,sigT,d=>fmtWhen(d)))}</a><div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill">${old?t('oldPill'):tr(T.lvl)[lv]}</span>${s.pl==='world'?`<span class="pill">${t('elsewhere')}</span>`:''}${fl?`<span class="pill">${t('inLang',{x:t('lang_'+fl)})}</span>`:''}</div>${isCyberNews(s)?`<span style="font-size:14px">${t('cyberDo')}</span>`:''}${sigWhen(s)?`<span class="muted" style="font-size:14px">${esc(sigWhen(s))}</span>`:''}${g?`<details class="more"><summary>${t('details')}</summary><span class="muted" style="font-size:14px">${esc(g)}</span></details>`:''}</div></div>`};
 /* Highest level and number of signals in a list of areas; -1 when none has a signal. */
-const lvOf=(by,ks)=>Math.max(-1,...ks.map(k=>by[k]?shownLv(by[k][0]):-1)),nOf=(by,ks)=>ks.reduce((n,k)=>n+(by[k]?by[k].length:0),0);
-const dotOf=l=>l<0?'var(--line)':SEVC[l];
+const lvOf=(by,ks)=>Math.max(-1,...ks.map(k=>by[k]?shownLv(by[k][0]):known(k)&&!SDAY?0:-1)),nOf=(by,ks)=>ks.reduce((n,k)=>n+(by[k]?by[k].length:0),0);
+const dotOf=l=>l<0?'var(--line)':C3(l);
 /* What already happened in an area, each with its source (areas.js), and where to look yourself. */
-function evRows(k){const ev=AR.ev[k]||[];if(!ev.length)return '';const row=e=>`<div class="sig"><div class="stack" style="gap:4px;min-width:0"><span><strong>${esc(fmtWhen(e.d))}</strong> · ${esc(tr(e.t))}</span>${e.m?`<span class="muted" style="font-size:14px">${esc(tr(e.m))}</span>`:''}<a href="${esc(e.u)}" target="_blank" rel="noopener" style="font-size:14px;overflow-wrap:anywhere">${esc(e.p)}</a></div></div>`;
- return `<div class="sec"><span class="lbl">${t('evT')}</span><p class="muted" style="font-size:14px">${t('evNote',{d:esc(fmtWhen(AR.checked))})}</p><div>${ev.slice(0,2).map(row).join('')}</div>${ev.length>2?`<details class="more"><summary>${t('evMore',{n:ev.length-2})}</summary><div>${ev.slice(2).map(row).join('')}</div></details>`:''}</div>`}
+/* What Sentinel itself found for this area in the last days of scans (LIVE.days), newest first, each dated and linked.
+   Shown before the background events, so the area leads with fresh material, not history. */
+/* Newsroom headlines (belgium_now.py, local and international desks) join the area they name. Sentinel's own
+   keyword rules (areaOf) come first; these extra rules apply to headlines only, so Sentinel's sorting is unchanged. */
+const BE_KW=[['grid',/\b(power (cut|outage|failure)s?|blackouts?|stroomstoring(en)?|stroompanne|stroomuitval|panne de courant|panne d['’]électricité|coupures? de courant|stromausfall|electricity|elektriciteit|électricité|substations?|onderstation|elia|sibelga|fluvius|ores|tennet|enexis|liander|stedin|rte|enedis)\b/i],
+ ['internet',/\b(internet (outage|storing|panne)|network outage|netwerkstoring|telecom|proximus|telenet|orange belgium|kpn|odido|vodafone|cloudflare|aws|azure|microsoft 365|undersea cables?|onderzeese kabels?)\b/i],
+ ['cyber',/\b(cyber\w*|hack(ers?|ed|ing)?|ransomware|phishing|ddos|data breach|datalek|fuite de données)\b/i],
+ ['weather',/\b(storms?|floods?|flooding|overstroming(en)?|inondations?|heatwave|hittegolf|canicule|code (orange|red|rood|rouge)|snow|sneeuw|neige|ijzel|verglas|gladheid)\b/i],
+ ['health',/\b(outbreaks?|epidemic|pandemic|virus|flu|griep|grippe|measles|mazelen|rougeole|bird flu|vogelgriep)\b/i]];
+const beArea=i=>{const x=i.t+' '+(i.d||''),a=areaOf({dom:'news',t:x});if(a!=='news')return a;for(const [k,re] of BE_KW)if(re.test(x))return k;return 'news'};
+/* Warnings, outlooks and planned measures: what lies ahead, listed first. A plain word list in four languages. */
+const AHEAD=/\b(warn(s|ed|ing|ings)?|alerts?|forecasts?|outlook|expected|expects|tomorrow|next week|this winter|coming (days|weeks)|plans? to|planned|will (cut|close|rise|fall|strike|stop)|waarschuw\w*|verwacht\w*|morgen|volgende week|deze winter|staking|avertit|alerte\w*|prévu\w*|prévision\w*|demain|semaine prochaine|cet hiver|grève|warnt|erwartet\w*|Prognose)\b/i;
+function weekRows(k){const days=(LIVE&&Array.isArray(LIVE.days))?LIVE.days:[];if(!days.length&&!(LIVE&&LIVE.be&&LIVE.be.items&&LIVE.be.items.length))return '';
+ const seen=new Set(),out=[];for(const s of (view().sigs||[]))seen.add(s.u||s.t);
+ for(const d of days)for(const s of [...(Array.isArray(d.sigs)?d.sigs:[]),...(Array.isArray(d.calm)?d.calm:[])]){const id=s.u||s.t;if(!id||seen.has(id)||areaOf(s)!==k)continue;seen.add(id);out.push({s,w:String(s.p||d.d||'')})}
+ for(const i of (LIVE&&LIVE.be&&LIVE.be.items)||[]){if(!i.u||seen.has(i.u)||beArea(i)!==k)continue;seen.add(i.u);out.push({s:{t:i.t,u:i.u,p:i.p,src:i.src,lg:i.lg},w:String(i.p||'')})}
+ out.sort((a,b)=>b.w.localeCompare(a.w));const n=Math.max(days.length,2),ah=out.filter(x=>AHEAD.test(x.s.t)).slice(0,5),rest=out.filter(x=>!ah.includes(x));
+ /* The source line names the newsroom: a Google News link says which outlet it opens ("AD.nl · via Google News"),
+    and an MSN copy, which no longer opens (checked 1 Dec 2026), shows its outlet without a link. */
+ const row=({s,w})=>{let tx=String(sigT(s)||'').replace(/^(News|Nieuws|Actualité) \([\w -]+\) ?: /,''),u=/^https:\/\//.test(s.u||'')?s.u:'';let h='';try{h=u?new URL(u).hostname.replace(/^www\./,''):''}catch(e){}
+  const pub=(tx.match(/ [-–] ([^-–]{2,60})$/)||[])[1]||'',gn=/^news\.google\./.test(h),msn=/(^|\.)msn\.com$/.test(h);if(pub&&(gn||msn||!u))tx=tx.slice(0,tx.length-pub.length).replace(/ [-–] $/,'');
+  const src=s.src||(gn?(pub?pub+' · ':'')+t('viaGN'):msn?(pub||'MSN')+' · '+t('msnNoLink'):h||(pub?pub+' · '+t('noLinkFound'):''));if(msn)u='';
+  return `<div class="sig"><div class="stack" style="gap:4px;min-width:0"><span${s.lg&&s.lg!==S.lang?` lang="${esc(s.lg)}"`:''}>${w?`<strong>${esc(fmtWhen(w.slice(0,10)))}</strong> · `:''}${esc(tx)}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="font-size:14px;overflow-wrap:anywhere">${esc(src)}</a>`:src?`<span class="muted" style="font-size:14px">${esc(src)}</span>`:''}</div></div>`};
+ const sub=x=>`<p class="muted" style="font-size:14px;font-weight:600;margin-top:8px">${t(x)}</p>`;
+ return `<div class="sec"><span class="lbl">${t('wkT',{n})}</span>${out.length?`${ah.length?sub('wkAhead')+`<div>${ah.map(row).join('')}</div>`+sub('wkLatest'):''}<div>${rest.slice(0,5).map(row).join('')}</div>${rest.length>5?`<details class="more"><summary>${t('wkMore',{n:Math.min(rest.length,80)-5})}</summary><div>${rest.slice(5,80).map(row).join('')}</div></details>`:''}`:`<p class="muted" style="font-size:14px">${t('wkNone',{n})}</p>`}</div>`}
+/* Past events (areas.js): background only, folded at the end of the area (the owner 1 Dec 2026: "these are old news that
+   have no direct relevance to todays and tomorrows ... situations"). */
+function evRows(k){const ev=[...(AR.ev[k]||[])].sort((a,b)=>String(b.d).localeCompare(String(a.d)));if(!ev.length)return '';const row=e=>`<div class="sig"><div class="stack" style="gap:4px;min-width:0"><span><strong>${esc(fmtWhen(e.d))}</strong> · ${esc(tr(e.t))}</span>${e.m?`<span class="muted" style="font-size:14px">${esc(tr(e.m))}</span>`:''}<a href="${esc(e.u)}" target="_blank" rel="noopener" style="font-size:14px;overflow-wrap:anywhere">${esc(e.p)}</a></div></div>`;
+ return `<div class="sec"><details class="more"><summary>${t('evAll',{n:ev.length})}</summary><p class="muted" style="font-size:14px">${t('evNote',{d:esc(fmtWhen(AR.checked))})}</p><div>${ev.map(row).join('')}</div></details></div>`}
 function watchRows(k){const w=AR.watch[k]||[];if(!w.length)return '';
  return `<details class="more"><summary>${t('watchT',{n:w.length})}</summary><p class="muted" style="font-size:14px">${t('watchNote')}</p><div>${w.map(x=>`<div class="sig"><div class="stack" style="gap:2px;min-width:0"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(x.p)}</a><span class="muted" style="font-size:14px">${esc(tr(x.s))}</span></div></div>`).join('')}</div></details>`}
 /* Every area, in six groups (areas.js); one group and one area open at a time. Calm is said only for areas Sentinel
@@ -584,18 +631,7 @@ function signalsCard(){const by=catsOf(),G=AR.groups;if(!G.length)return '';
  const k=SCAT,ss=by[k]||[],n=ss.length,D=DOMS[k],pages=Math.max(1,Math.ceil(n/PG));SPG=Math.max(0,Math.min(SPG,pages-1));
  const a=SPG*PG,b=Math.min(n,a+PG),fails=LIVE&&LIVE.failing?LIVE.failing.length:0,watched=WATCHED.includes(k);
  const tab=(id,key,on,lv,num,label,panel)=>`<button role="tab" class="cat" id="${id}" ${key} aria-selected="${on}" aria-controls="${panel}" tabindex="${on?0:-1}"><span class="dot" style="background:${dotOf(lv)}"></span>${esc(label)}${num?`<span class="num">${num}</span>`:''}</button>`;
- let body;
- if(n){const lvl=tr(T.lvl)[shownLv(ss[0])],u=Math.min(2,shownLv(ss[0]));
-  const hl=[n===1?t('hlOne',{lvl}):t('hlCount',{n,lvl}),t('hlSrc',{a:ss.filter(isStrong).length,n})];
-  body=`<div class="sec"><span class="lbl">${t('keyHl')}</span><ul>${hl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${watched?'':`<p class="muted" style="font-size:14px">${t('pickedUp')}</p>`}
-    <div class="todo" style="--tc:${UC[u]};--bs:${US[u]}"><span class="blink" aria-hidden="true"></span><div class="stack" style="gap:2px"><span class="tl">${t('doNowT')} · ${tr(T.urg)[u]}</span><span>${esc(tr(D.a))}</span></div></div><p class="legend">${tr(T.legend).map((x,i)=>`<span><i style="background:${UC[i]}"></i>${esc(x)}</span>`).join('')}</p></div>
-   <div class="sec"><span class="lbl">${t('top3')}</span><div>${ss.slice(0,3).map(sigRow).join('')}</div></div>
-   <div class="sec"><span class="lbl">${t('overview')}</span>
-    <div><button class="btn" id="sAll" aria-expanded="${SALL}" aria-controls="sList">${SALL?t('hideAll'):t('showAll',{n})}</button></div>
-    ${SALL?`<div id="sList"><div class="field"><label for="sSort">${t('sortBy')}</label><select id="sSort"><option value="lv" ${SSORT==='lv'?'selected':''}>${t('sortLv')}</option><option value="new" ${SSORT==='new'?'selected':''}>${t('sortNew')}</option></select></div>${(SSORT==='new'?[...ss].sort((x,y)=>whenOf(y)>whenOf(x)?1:whenOf(y)<whenOf(x)?-1:y.lv-x.lv):ss).slice(a,b).map(sigRow).join('')}${pages>1?`<div class="pager"><button class="btn" id="sPrev" data-spg="-1" ${SPG?'':'disabled'}>${t('prev')}</button><span class="num" aria-live="polite">${b>a+1?t('range',{a:a+1,b,n}):t('range',{a:b,b,n}).replace(/^\d+–/,'')}</span><button class="btn" id="sNext" data-spg="1" ${SPG<pages-1?'':'disabled'}>${t('next')}</button></div>`:''}</div>`:''}
-   </div>`}
- else body=`<div class="sec"><p>${watched?t('calmArea')+(fails?' '+t('calmFail',{n:fails}):''):t('notWatched')}</p>
-    <div class="todo" style="--tc:${UC[0]};--bs:${US[0]}"><div class="stack" style="gap:2px"><span class="tl">${t('beReady')}</span><span>${esc(tr(D.a))}</span></div></div></div>`;
+ const body=areaBody(k);  // intel.js: key highlights, sourced advice, items with introductions, calm checks
  return `<div class="card"><span class="lbl">${t('signals')}</span><p class="muted" style="font-size:14px">${t('sigIntro2')}</p>
   <div class="cats grid" role="tablist" aria-label="${t('areasT')}">${G.map(x=>tab('grp-'+x.k,`data-grp="${x.k}"`,x.k===SGRP,lvOf(by,x.a),nOf(by,x.a),tr(x.n),'grpp')).join('')}</div>
   <div id="grpp" role="tabpanel" aria-labelledby="grp-${g.k}" class="stack" style="gap:12px">
@@ -603,16 +639,16 @@ function signalsCard(){const by=catsOf(),G=AR.groups;if(!G.length)return '';
    <div id="catp" role="tabpanel" aria-labelledby="cat-${k}" class="stack" style="gap:12px">
     <div class="sec"><span class="lbl">${t('about')}</span><p>${esc(tr(D.i))}</p></div>
     ${body}
-    ${evRows(k)}${watchRows(k)}
+    ${weekRows(k)}${evRows(k)}${watchRows(k)}
    </div></div></div>`}
 function dayBar(){const ds=dayList().filter(d=>!LIVE||d.d!==LIVE.updated.slice(0,10)||d.d===SDAY);if(!LIVE)return '';
- return `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">${ds.length?`<div class="field" style="flex:1;min-width:150px"><label for="sDay">${t('dayPick')}</label><select id="sDay"><option value="">${t('dayLive')}</option>${ds.map(d=>`<option value="${d.d}" ${d.d===SDAY?'selected':''}>${esc(fmtWhen(d.d))}</option>`).join('')}</select></div>`:''}<button class="btn" id="refLive">${t('refresh')}</button></div>${ds.length?`<p class="muted" style="font-size:14px">${t('dayNote',{n:12})}</p>`:''}`}
+ return `<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">${ds.length?`<div class="field" style="flex:1;min-width:150px"><label for="sDay">${t('dayPick')}</label><select id="sDay"><option value="">${t('dayLive')}</option>${ds.map(d=>`<option value="${d.d}" ${d.d===SDAY?'selected':''}>${esc(fmtWhen(d.d))}</option>`).join('')}</select></div>`:''}<button class="btn" id="refLive">${t('refresh')}</button></div>${ds.length?`<p class="muted" style="font-size:14px">${t('dayNote',{n:45})}</p>`:''}`}
 function pageSentinel(){SRCED='o';const V=view(),lv=V.level,past=!!V.day;
  const doCard=(l,title)=>`<div class="card do"><span class="lbl" style="color:${l===lv?'var(--text)':'var(--text3)'}">${title}</span><ul>${tr(DO[l]).map(x=>`<li>${x}</li>`).join('')}</ul>${l===lv?`<button class="linkbtn" data-go="kit">${t('openKit')}</button>`:''}</div>`;
  return header()+`
  <button class="linkbtn kback" data-go="ovrin" id="toToday">${t('toToday')}</button>
  <div class="stack"><span class="lbl">${t('sentinel')}</span>
-  <div class="tile sev${lv}" style="min-height:0"><span class="k">${past?t('dayOf',{d:fmtWhen(V.day.d)}):t('sentLevel')+(stale()?' · '+t('lastKnown').toLowerCase():'')}</span><span class="v" style="font-size:28px;letter-spacing:-.02em">${tr(T.lvl)[lv]}</span><span>${tr(T.lvlhint)[lv]}</span></div>
+  <div class="tile sev${lv}" style="min-height:0"><span class="k">${past?t('dayOf',{d:fmtWhen(V.day.d)}):t('sentLevel')+(stale()?' · '+t('lastKnown').toLowerCase():'')}</span><span class="v" style="font-size:28px;letter-spacing:-.02em">${tr(T.lvl)[lv]}</span><span>${!past&&failN()?(lv?tr(T.lvlhint)[lv]+' ':'')+t('calmFail',{n:failN()}):tr(T.lvlhint)[lv]}</span></div>
   ${liveNote()}${dayBar()}</div>
  ${past?'':outlookCard()}
  ${lv>0?doCard(lv,past?t('dayDo'):t('doNow')):''}
@@ -676,8 +712,8 @@ function printDoc(){return '<!doctype html><html lang="'+S.lang+'"><head><meta c
 let DL=null,printMsg='';
 function doPrint(){if(!DL){try{window.print()}catch(x){}return}
  DL.save({filename:'ovrin-sentinel-kit.html',data:printDoc()}).then(()=>{printMsg=t('saved');render(true)}).catch(e=>{if(e&&e.code==='declined')return;printMsg=t('printFail');render(true)})}
-const PAGES={ovrin:pageOvrin,sentinel:pageSentinel,y27:page2027,kit:kitPage,check:pageCheck,home:pageHome,map:pageMap};
-const TABS=['ovrin','kit','check','map'],tabOf=p=>p==='sentinel'||p==='y27'?'ovrin':p;
+const PAGES={search:pageSearch,ovrin:pageOvrin,sentinel:pageSentinel,y27:page2027,kit:kitPage,check:pageCheck,home:pageHome,map:pageMap};
+const TABS=['ovrin','kit','check','map'],tabOf=p=>p==='sentinel'||p==='y27'||p==='search'?'ovrin':p;
 const tabName=p=>t({ovrin:'tabToday',kit:'tabReady',check:'tabCheck',map:'map'}[p]);
 function render(keepFocus){
  const f=keepFocus&&document.activeElement&&document.activeElement.id;
@@ -694,6 +730,7 @@ let resetArmed=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]');
  if(e.target.id==='scrim'){closeSheet();return}
  if(!b)return;const d=b.dataset;
+ if(intelClick(b,d))return;
  if(kitClick(b,d))return;
  if(shopClick(b,d))return;
  if(earlyClick(b,d))return;
@@ -763,18 +800,20 @@ if(location.hash==='#dos'){S.page='kit';KV='dos'}
 render();
 /* Live data: inside claude.ai through the viewer's Drive connector; everywhere else (a file, any web server,
    the installed app) from live.js next to this page, so no account, connector or vendor is needed. */
-function loadLiveJs(){const s=document.createElement('script');s.src='live.js'+(location.protocol==='file:'?'':'?t='+Date.now());
- s.onload=()=>{setLive(window.SENTINEL_LIVE);s.remove()};s.onerror=()=>s.remove();document.head.appendChild(s)}
+function loadLiveJs(){busy(true);const s=document.createElement('script');s.src='live.js'+(location.protocol==='file:'?'':'?t='+Date.now());
+ s.onload=()=>{busy(false);setLive(window.SENTINEL_LIVE);s.remove()};s.onerror=()=>{busy(false);s.remove()};document.head.appendChild(s)}
+/* The mark thinks while the feed loads (no-op where the mark is not on the page, as in tests). */
+function busy(on){if(typeof markBusy==='function')markBusy(on)}
 /* Served from a web address with a pinned key: only the signed feed is accepted (live.signed.json, checked in
    feed.js), so a host or anyone on the way cannot show a false "calm". No fallback to the unsigned file there.
    A local file, and a plain-http home address where the browser offers no WebCrypto, read live.js as before. */
 function loadLive(){const keys=window.OVRIN_FEED_KEYS||[];
  if(location.protocol==='file:'||!keys.length||!(window.crypto&&crypto.subtle)||!window.ovrinVerifyFeed)return loadLiveJs();
  let nb='';try{nb=localStorage.getItem('ovrin.feed.nb')||''}catch(e){}
- fetch('live.signed.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()})
+ busy(true);fetch('live.signed.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()})
   .then(env=>ovrinVerifyFeed(env,keys,{notBefore:nb}))
-  .then(d=>{try{localStorage.setItem('ovrin.feed.nb',d.updated)}catch(e){}setLive(d)})
-  .catch(e=>{if(e&&e.reason){liveErr='refused';render(true)}else console.warn('Live feed not loaded:',e&&e.message)})}
+  .then(d=>{busy(false);try{localStorage.setItem('ovrin.feed.nb',d.updated)}catch(e){}setLive(d)})
+  .catch(e=>{busy(false);if(e&&e.reason){liveErr='refused';render(true)}else console.warn('Live feed not loaded:',e&&e.message)})}
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 if(!IN_CLAUDE)loadLive();
 else{window.claude.use('mcp').then(m=>{if(!m)return;MCP=m;startWatch()});window.claude.use('downloads').then(d=>{DL=d});

@@ -6,8 +6,8 @@
    - Only same-origin GET requests are handled; nothing else is cached or sent anywhere.
    Sources: MDN "Using Service Workers" (secure context; scope = this folder) and "Offline and background
    operation" (Cache API + fetch event), fetched 2026-11-27. */
-const VERSION = 'ovrin-2026-11-30-4';
-const SHELL = ['./', 'index.html', 'editions.js', 'services-data.js', 'escape.js', 'escape-data.js', 'kit.js', 'shop.js',
+const VERSION = 'ovrin-2026-12-01-3';
+const SHELL = ['./', 'index.html', 'editions.js', 'services-data.js', 'escape.js', 'escape-data.js', 'kit.js', 'shop.js', 'intel.js', 'videos.js', 'video-intel.js',
   'early.js', 'feed.js', 'feed-keys.js', 'setup.js', 'pwa.js', 'sharefile.js', 'plain.js', 'guide.js', 'ovrin-talk.js', 'four.js', 'areas.js', 'app.js', 'manifest.webmanifest', 'fonts/Geist-Variable.woff2', 'fonts/GeistMono-Variable.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 const LIVE = 'live.js';
@@ -18,6 +18,9 @@ self.addEventListener('install', e => {
     const c = await caches.open(VERSION);
     await c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })));
     try { await c.put(LIVE, await fetch(LIVE, { cache: 'no-store' })); } catch (x) { /* no feed yet: the app shows sample data */ }
+    // The hosted app reads only the signed feed: keep it from the first visit too, so a phone that loses the
+    // internet after one visit still has the last data. Only an ok answer is kept.
+    try { const r = await fetch(SIGNED, { cache: 'no-store' }); if (r.ok) await c.put(SIGNED, r); } catch (x) { /* none yet */ }
     await self.skipWaiting();
   })());
 });
