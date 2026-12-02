@@ -17,7 +17,7 @@ const KCAT=[
 const KOF={ /* item id → category */
  water1:'water',bleach:'water',jerry:'water',filter:'water',water2:'water',rain:'water',bleach2:'water',
  food1:'food',food2:'food',food3:'food',food4:'food',stove:'food',cold:'food',gas2:'food',gas3:'food',
- lamp:'light',co:'light',smoke:'light',fire:'light',bag:'light',wool:'light',batt:'light',pb1:'light',pb2:'light',solar:'light',
+ lamp:'light',co:'light',smoke:'light',fire:'light',bag:'light',wool:'light',batt:'light',pb1:'light',pb2:'light',wifiups:'light',solar:'light',
  bealert:'info',radio:'info',maps:'info',map:'info',dns:'info',
  iodine:'health',medres:'health',aid:'health',pharm:'health',toilet:'health',toilet2:'health',hyg:'health',cooler:'health',devbat:'health',
  cash:'money',pay2:'money',docs:'money',
@@ -28,7 +28,7 @@ const KSC=[['all',['All','Alles','Tout']],['power',['Power cut','Stroompanne','P
 const KCS={water:['power','weather','nuclear'],food:['power','weather','nuclear'],light:['power','weather'],info:['power','net','leave','nuclear','weather'],
  health:['power','leave','nuclear','weather'],money:['power','net','leave'],people:['power','net','leave','nuclear','weather'],plan:['power','net','leave','nuclear','weather'],leave:['leave','weather']};
 const KIS={iodine:['nuclear'],dns:['net'],maps:['net','leave'],map:['net','leave'],co:['power'],fire:['power'],solar:['power','net'],pb1:['power','net','leave'],pb2:['power','net','leave'],
- rain:['power','weather'],cash:['power','net','leave'],pay2:['net','power'],docs:['leave','net'],stove:['power','weather'],cold:['power','weather']};
+ wifiups:['power'],rain:['power','weather'],cash:['power','net','leave'],pay2:['net','power'],docs:['leave','net'],stove:['power','weather'],cold:['power','weather']};
 const kScen=i=>KIS[i.id]||KCS[KOF[i.id]]||[];
 
 /* ---------- new and corrected items (sources: Crisis Centre 1 Oct 2026; docs/audit/2026-11-26-*.md) ---------- */
@@ -40,7 +40,7 @@ const KIT_NEW=[
  {id:'docs',w:4,n:['Paper copies of ID, insurance and pet passports','Papieren kopieën van identiteitskaart, verzekering en dierenpaspoorten','Copies papier de l’identité, de l’assurance et des passeports des animaux'],
   y:['In the grab-bag, in a plastic sleeve. Works when phones and websites do not.','In de vluchttas, in een plastic hoesje. Werkt als telefoons en websites het niet doen.','Dans le sac d’évacuation, sous pochette plastique. Fonctionne quand téléphones et sites ne marchent pas.'],c:()=>0},
  {id:'pay2',w:7,n:['A second way to pay','Een tweede manier om te betalen','Un deuxième moyen de paiement'],
-  y:['Another card or a banking app. A card network outage can last hours (Belgium, 7 Nov 2025).','Een andere kaart of een bankapp. Een storing van het kaartnetwerk kan uren duren (België, 7 nov. 2025).','Une autre carte ou une application bancaire. Une panne du réseau de cartes peut durer des heures (Belgique, 7 nov. 2025).'],c:()=>0}];
+  y:['Another card or a banking app. A card network outage can last hours (Belgium, 7 Nov 2025).','Een andere kaart of een bankapp. Een storing van het kaartnetwerk kan uren duren (België, 7 nov. 2025).','Une autre carte ou une application bancaire. Une panne du réseau de cartes peut durer des heures (Belgique, 7 nov. 2025).'],c:()=>0}];;
 const KIT_FIX={
  bealert:{n:['Register at be-alert.be and save the real BE-Alert numbers','Schrijf je in op be-alert.be en bewaar de echte BE-Alert-nummers','Inscrivez-vous sur be-alert.be et enregistrez les vrais numéros BE-Alert'],
   y:['Real BE-Alert texts and calls come only from 1789 or 0477 77 77 55. Anything else claiming to be BE-Alert is fake.','Echte BE-Alert-sms’en en -oproepen komen alleen van 1789 of 0477 77 77 55. Al het andere dat zich BE-Alert noemt, is vals.','Les vrais SMS et appels BE-Alert viennent uniquement du 1789 ou du 0477 77 77 55. Tout autre message qui se dit BE-Alert est faux.']},

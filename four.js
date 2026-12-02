@@ -86,7 +86,7 @@ const DE_N={iodine:'Jodtabletten aus der Apotheke',co:'CO-Melder (EN 50291)',ble
  petaid:'Erste-Hilfe-Zubehör für Haustiere',smoke:'Rauchmelder',map:'Papierkarte der Region und Kompass',bowls:'Reisenäpfe für die Tiere',cash:'Bargeld in kleinen Scheinen',
  kidkit:'Kuscheltier, Kinderuntersuchungsheft und Impfpass',bag:'Schlafsäcke, zuerst gebraucht',wool:'Kleidung aus Wolle oder Fleece, Mütze, Handschuhe, dicke Socken',
  coats:'Hundemäntel',filter:'Outdoor-Wasserfilter (Hohlfaser)',water2:'2 weitere Wasserkanister',pharm:'Hausapotheke auffüllen',food2:'Lebensmittel für die zweite Woche',
- pet2:'Tierfutter für die zweite Woche',pb2:'Zweite Powerbank',solar:'USB-Solarmodul, 20–28 W',rain:'Plane, 2 Eimer mit Deckel, Kaffeefilter',fire:'Löschdecke',
+ pet2:'Tierfutter für die zweite Woche',pb2:'Zweite Powerbank',wifiups:'Mini-DC-USV für den Router (hält das WLAN bei Stromausfall)',solar:'USB-Solarmodul, 20–28 W',rain:'Plane, 2 Eimer mit Deckel, Kaffeefilter',fire:'Löschdecke',
  batt:'Ersatzbatterien',hyg:'Seife, Zahnpasta, Feuchttücher',pack:'Großer, leichter Rucksack, gebraucht',gas2:'4 weitere Gaskartuschen',
  toilet2:'Mehr Toilettenbeutel und Katzenstreu',food3:'Lebensmittel für die dritte Woche',pet3:'Tierfutter für die dritte Woche',food4:'Lebensmittel für die letzten 9 Tage',
  pet4:'Tierfutter für die letzten 9 Tage',gas3:'4 weitere Gaskartuschen',morale:'Bücher, Karten, ein Spiel',toys:'Kauspielzeug und Schleckmatte',bleach2:'Frische Chlorbleichlauge',

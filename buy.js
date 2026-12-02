@@ -16,7 +16,7 @@
    allItems(), KV, shopState(), shEur() and SHMSG at call time. */
 
 const BUY_D='2026-12-01';
-/* id: n [en,nl,fr], de (German shop name), s shop, c cents, u link; g core = page A, item = kit items only; w = page B */
+/* id: n [en,nl,fr], de (German shop name), s shop, d date read if not BUY_D, c cents, u link; g core = page A, item = kit items only; w = page B */
 const OFFERS={
  station:{g:'core',s:'MediaMarkt',c:19999,u:'https://www.mediamarkt.be/nl/product/_anker-solix-solix-c300x-dc-288wh-2188391.html',
   n:['Power station, 288 Wh, with a light (Anker SOLIX C300 DC)','Powerstation, 288 Wh, met lamp (Anker SOLIX C300 DC)','Station d’énergie, 288 Wh, avec lampe (Anker SOLIX C300 DC)'],de:'Powerstation 288 Wh'},
@@ -38,6 +38,8 @@ const OFFERS={
   n:['FM radio with crank and solar (Philips TAR1609)','FM-radio met slinger en zonnepaneel (Philips TAR1609)','Radio FM à manivelle et solaire (Philips TAR1609)'],de:'UKW-Radio mit Kurbel und Solar'},
  draught:{g:'warm',w:1,s:'Action',c:149,u:'https://www.action.com/nl-be/p/3202385/siliconen-tochtstrip/',
   n:['Silicone draught strip, 5 m','Siliconen tochtstrip, 5 m','Joint anti-courant d’air en silicone, 5 m'],de:'Silikon-Dichtband 5 m'},
+ ups:{g:'item',d:'2026-12-02',s:'bol',c:2500,u:'https://www.bol.com/be/nl/p/the-ups-factory-mini-ups-poe-tbv-modem-voor-alarminstallatie-doormelding-tevens-powerbank-usb-uitgang-8800-mah/9300000191137333/',
+  n:['Mini UPS for a modem, 8,800 mAh (The UPS Factory)','Mini-UPS voor een modem, 8.800 mAh (The UPS Factory)','Mini-onduleur pour modem, 8 800 mAh (The UPS Factory)'],de:'Mini-USV für Modem, 8.800 mAh'},
  gas10:{g:'item',s:'bol',c:2479,u:'https://www.bol.com/be/nl/p/gasfles-butaan-gasbus-met-inhoud-van-227gram-10-stuks-in-de-verpakking/9300000139884992/',
   n:['Butane gas cans, 227 g, pack of 10','Butaangasbusjes, 227 g, pak van 10','Cartouches de butane, 227 g, lot de 10'],de:'Butan-Gaskartuschen 227 g, 10 Stück'},
  can10:{g:'item',s:'Gamma',c:1459,u:'https://www.gamma.be/nl/assortiment/carpoint-waterkan-met-kraan-10-liter/p/B212312',
@@ -59,7 +61,7 @@ const OFFERS={
 };
 /* Kit item -> [offer, how many of it the item needs]. Only where the checked example is the same kind of thing. */
 const ITEM_OFFER={radio:['radio',1],co:['coal',1],stove:['stove',1],gas2:['gas10',1],gas3:['gas10',1],jerry:['can10',2],water2:['can10',2],
- aid:['aidkit',1],toilet:['bucket',1],fire:['blanket',1],lamp:['headlamp',1],smoke:['smoke',1],filter:['filter',1],hyg:['wipes',1]};
+ aid:['aidkit',1],toilet:['bucket',1],fire:['blanket',1],lamp:['headlamp',1],smoke:['smoke',1],filter:['filter',1],hyg:['wipes',1],wifiups:['ups',1]};
 const OFFER_ITEMS={};for(const k in ITEM_OFFER)(OFFER_ITEMS[ITEM_OFFER[k][0]]=OFFER_ITEMS[ITEM_OFFER[k][0]]||[]).push(k);
 
 const BUY_T={
@@ -140,8 +142,8 @@ const BUY_L={};for(const k of ['bkUse','bkB','wmR','wmG','fhS','fhN']){BUY_L[k]=
 function buyText(){Object.assign(T,BUY_T)}
 
 const bEur=c=>typeof shEur==='function'?shEur(c):'€'+(c/100).toFixed(2);
-const bDay=()=>new Date(BUY_D+'T12:00:00').toLocaleDateString((typeof SH_LOC!=='undefined'&&SH_LOC[S.lang])||S.lang,{day:'numeric',month:'short'});
-const bOld=(now=Date.now())=>now-Date.parse(BUY_D+'T12:00:00Z')>30*864e5;
+const bDay=(d=BUY_D)=>new Date(d+'T12:00:00').toLocaleDateString((typeof SH_LOC!=='undefined'&&SH_LOC[S.lang])||S.lang,{day:'numeric',month:'short'});
+const bOld=(now=Date.now(),d=BUY_D)=>now-Date.parse(d+'T12:00:00Z')>30*864e5;
 const bCore=()=>Object.keys(OFFERS).filter(k=>OFFERS[k].g==='core');
 const bWarm=()=>Object.keys(OFFERS).filter(k=>OFFERS[k].w);
 const bTotal=ids=>ids.reduce((s,k)=>s+OFFERS[k].c,0);
@@ -149,11 +151,11 @@ const bDe=()=>!!S.de;
 /* An offer that a kit item in this household's plan already covers (so it is not listed twice). */
 const bInPlan=k=>(OFFER_ITEMS[k]||[]).some(id=>typeof allItems==='function'&&allItems().some(i=>i.id===id));
 /* The checked price for a kit item, in cents, for the Shop view; null when there is no checked example. */
-function bItemPrice(id){const m=ITEM_OFFER[id];if(!m)return null;const o=OFFERS[m[0]];return {c:o.c*m[1],s:o.s,old:bOld()}}
+function bItemPrice(id){const m=ITEM_OFFER[id];if(!m)return null;const o=OFFERS[m[0]];return {c:o.c*m[1],s:o.s,old:bOld(Date.now(),o.d||BUY_D)}}
 
 /* One "Where to buy" line, for a kit item (weekly sheet and category rows). */
-function buyLine(i){const m=ITEM_OFFER[i.id];if(!m)return '';const o=OFFERS[m[0]],old=bOld();
- return `<p class="bwhere${old?' old':''}"><b>${t('bWhere')}</b> ${esc((t('bOne',{x:tr(o.n),s:o.s,e:bEur(o.c),d:bDay()})+(m[1]>1?' '+t('bEach',{n:m[1]}):'')+(old?' '+t('bOld',{d:bDay()}):'')).replace(/\.\./g,'.'))}
+function buyLine(i){const m=ITEM_OFFER[i.id];if(!m)return '';const o=OFFERS[m[0]],od=o.d||BUY_D,old=bOld(Date.now(),od);
+ return `<p class="bwhere${old?' old':''}"><b>${t('bWhere')}</b> ${esc((t('bOne',{x:tr(o.n),s:o.s,e:bEur(o.c),d:bDay(od)})+(m[1]>1?' '+t('bEach',{n:m[1]}):'')+(old?' '+t('bOld',{d:bDay(od)}):'')).replace(/\.\./g,'.'))}
   <a class="bshop" href="${esc(o.u)}" target="_blank" rel="noopener noreferrer">${t('bOpen',{s:esc(o.s)})}</a></p>`}
 
 /* Two cards for Ready -> Light, heat and power. */
